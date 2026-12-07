@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, stat, badge, pagination, empty %}
+{% block title %}Fees & Payments{% endblock %}
+{% block page_title %}Fees & Payments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fee Management</h1><p>Semester billing, payment recording and receipts</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('fees.payments') }}">{{ icon('file',15) }} Payment history</a>
+    <a class="btn btn-secondary" href="{{ url_for('fees.generate') }}">{{ icon('plus',15) }} Generate bulk fees</a>
+    <a class="btn btn-primary" href="{{ url_for('fees.add') }}">{{ icon('plus',15) }} Add fee record</a></div></div>
+<div class="grid g4" style="margin-bottom:16px">
+  {{ stat('Total Billed', stats.billed|money, 'file', 'navy') }}
+  {{ stat('Collected', stats.collected|money, 'wallet', 'green') }}
+  {{ stat('Outstanding', stats.balance|money, 'money', 'amber') }}
+  {{ stat('Pending Records', stats.pending or 0, 'clock') }}
+</div>
+<div class="card"><div class="filters"><form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Student name or ID..." style="padding:7px 10px;border:1px solid var(--border);border-radius:7px">
+  <div class="field" style="margin:0"><label>Status</label><select name="status"><option value="">All</option>
+    {% for v in ['pending','partial','paid','overdue'] %}<option value="{{ v }}" {{ 'selected' if request.args.get('status') == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+  <div class="field" style="margin:0"><label>Semester</label><select name="semester"><option value="">All</option>
+    {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if request.args.get('semester')|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Filter</button></form></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Student</th><th>Fee type</th><th>Semester</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due date</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+    <tbody>{% for f in page.items %}<tr>
+      <td><span class="cell-title">{{ f.student_name }}</span><div class="cell-sub">{{ f.student_code }} · {{ f.course_name or '' }}</div></td>
+      <td>{{ f.fee_type }}</td><td>{{ f.semester }} · {{ f.academic_year }}</td><td>{{ f.amount|money }}</td><td>{{ f.paid_amount|money }}</td>
+      <td style="color:var(--danger)">{{ (f.amount - f.paid_amount)|money }}</td><td>{{ f.due_date|date_fmt }}</td><td>{{ badge(f.status) }}</td>
+      <td><div class="actions">
+        <a class="btn btn-sm btn-primary" href="{{ url_for('fees.pay', fee_id=f.id) }}">Record payment</a>
+        <a class="icon-btn" href="{{ url_for('fees.edit', fee_id=f.id) }}" title="Edit">{{ icon('edit',14) }}</a>
+        <form method="post" action="{{ url_for('fees.delete', fee_id=f.id) }}" data-confirm="Delete this fee record?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn" style="color:var(--danger)">{{ icon('trash',14) }}</button></form>
+      </div></td>
+    </tr>{% else %}<tr><td colspan="9" class="empty">No fee records found.</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

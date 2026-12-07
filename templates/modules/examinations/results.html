@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, pagination, empty %}
+{% block title %}Results{% endblock %}
+{% block page_title %}Examination Results{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Examination Results</h1><p>All marks, grades and pass/fail outcomes</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('examinations.enter_marks') }}">{{ icon('edit',15) }} Enter marks</a></div>
+<div class="card"><div class="filters"><form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Search student or ID..." style="padding:7px 10px;border:1px solid var(--border);border-radius:7px">
+  <div class="field" style="margin:0"><label>Examination</label><select name="exam_id"><option value="">All</option>
+    {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if request.args.get('exam_id')|string == e.id|string else '' }}>{{ e.name }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Search</button></form></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Student</th><th>Examination</th><th>Subject</th><th>Internal</th><th>External</th><th>Total</th><th>%</th><th>Grade</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in page.items %}<tr>
+      <td><a class="cell-title" href="{{ url_for('examinations.student_result', student_id=r.student_id) }}">{{ r.student_name }}</a><div class="cell-sub">{{ r.student_code }}</div></td>
+      <td>{{ r.exam_name }}</td><td>{{ r.subject_name }}</td>
+      <td>{{ r.internal_marks|float|round|int }}</td><td>{{ r.external_marks|float|round|int }}</td>
+      <td class="cell-title">{{ r.total_marks|float|round|int }}</td><td>{{ r.percentage }}%</td><td><strong>{{ r.grade }}</strong></td><td>{{ badge(r.status) }}</td>
+      <td><a class="icon-btn" href="{{ url_for('examinations.result_detail', student_id=r.student_id, exam_id=r.examination_id) }}" title="View">{{ icon('eye',14) }}</a></td>
+    </tr>{% else %}<tr><td colspan="10" class="empty">No results found.</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Examination Report{% endblock %}
+{% block page_title %}Examination Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Examination Performance</h1><p>Pass rates and grade distribution across all published results</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('reports.export', kind='exam_results') }}">{{ icon('download',15) }} Export CSV</a></div>
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Result entries</span><strong>{{ totals.entries }}</strong></div></div></div>
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Passed</span><strong>{{ totals.passed }}</strong></div></div></div>
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Failed</span><strong>{{ totals.failed }}</strong></div></div></div>
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Overall pass rate</span><strong>{{ totals.pass_rate }}%</strong></div></div></div>
+</div>
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card"><div class="card-head"><h3>Grade distribution</h3></div><div class="card-body">
+    <div class="chart-box"><canvas data-chart="bar" data-labels='{{ grades|map(attribute="grade")|list|tojson }}' data-values='{{ grades|map(attribute="total")|list|tojson }}' data-color="#142B4F"></canvas></div>
+  </div></div>
+  <div class="card"><div class="card-head"><h3>Grade summary</h3></div><div class="card-body">
+    {% for g in grades %}<div class="mini-stat"><span>Grade {{ g.grade }}</span><strong>{{ g.total }} entries</strong></div>
+    {% else %}<p class="muted">No grades recorded.</p>{% endfor %}
+  </div></div>
+</div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Examination</th><th>Type</th><th>Course</th><th>Year</th><th>Entries</th><th>Average %</th><th>Passed</th><th>Failed</th><th style="min-width:160px">Pass rate</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="cell-title">{{ r.name }}</td><td>{{ r.exam_type|title }}</td><td>{{ r.course_name }}</td><td>{{ r.academic_year }}</td>
+    <td>{{ r.entries }}</td><td>{{ r.average if r.average is not none else '—' }}%</td><td>{{ r.passed or 0 }}</td><td>{{ r.failed or 0 }}</td>
+    <td><div style="display:flex;gap:8px;align-items:center"><div class="progress green" style="flex:1"><i style="width:{{ r.pass_rate or 0 }}%"></i></div><strong>{{ r.pass_rate if r.pass_rate is not none else 0 }}%</strong></div></td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No examinations found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

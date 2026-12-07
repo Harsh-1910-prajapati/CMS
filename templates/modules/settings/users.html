@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, pagination, empty %}
+{% block title %}User Accounts{% endblock %}
+{% block page_title %}User Accounts{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>User Accounts & Permissions</h1><p>Role-based access control for administrator, faculty and student accounts</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('settings.index') }}">{{ icon('settings',15) }} Settings</a>
+    <a class="btn btn-primary" href="{{ url_for('settings.add_user') }}">{{ icon('plus',15) }} Add user</a></div></div>
+<div class="card"><div class="filters"><form method="get" style="display:flex;gap:10px;align-items:flex-end">
+  <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Username, name or email..." style="padding:7px 10px;border:1px solid var(--border);border-radius:7px">
+  <div class="field" style="margin:0"><label>Role</label><select name="role"><option value="">All</option>
+    {% for v in ['admin','faculty','student'] %}<option value="{{ v }}" {{ 'selected' if request.args.get('role') == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Filter</button></form></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>User</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th class="text-right">Actions</th></tr></thead>
+    <tbody>{% for u in page.items %}<tr><td class="cell-title">{{ u.full_name }}</td>
+      <td>{{ u.username }}</td><td>{{ u.email }}</td><td><span class="role-pill">{{ u.role }}</span></td><td>{{ badge(u.status) }}</td>
+      <td>{{ u.last_login|date_fmt('%d %b %Y, %H:%M') }}</td>
+      <td><div class="actions"><a class="icon-btn" title="Reset password" href="{{ url_for('settings.reset_password', user_id=u.id) }}">{{ icon('shield',14) }}</a>
+        <form method="post" action="{{ url_for('settings.toggle_user', user_id=u.id) }}" data-confirm="Change account status for this user?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-secondary" type="submit">{{ 'Deactivate' if u.status == 'active' else 'Activate' }}</button></form>
+        <form method="post" action="{{ url_for('settings.delete_user', user_id=u.id) }}" data-confirm="Delete this user account?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn" style="color:var(--danger)">{{ icon('trash',14) }}</button></form>
+      </div></td></tr>
+    {% else %}<tr><td colspan="7" class="empty">No users found.</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

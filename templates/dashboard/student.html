@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, stat, badge %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Welcome, {{ student.first_name }}</h1><p>{{ student.student_id }} · {{ student.course_name }} · Semester {{ student.semester }} · {{ now.strftime('%A, %d %B %Y') }}</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('auth.profile') }}">{{ icon('eye',15) }} My profile</a></div>
+</div>
+<div class="grid g4" style="margin-bottom:16px">
+  {{ stat('Attendance', attendance_pct ~ '%', 'calendar-check', 'green', attendance.classes or 0 ~ ' classes recorded') }}
+  {{ stat('Fees Paid', fees.paid|money, 'wallet', '', 'of ' ~ fees.billed|money ~ ' billed') }}
+  {{ stat('Outstanding', fees.balance|money, 'money', 'amber', 'Pending dues') }}
+  {{ stat('Results', results|length, 'clipboard', 'navy', 'Examinations appeared') }}
+</div>
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-head"><h3>My attendance</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('attendance.my_attendance') }}">Details</a></div>
+    <div class="card-body">
+      <div class="d-flex" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <span>Present: <strong style="color:var(--green)">{{ attendance.present or 0 }}</strong></span>
+        <span>Absent: <strong style="color:var(--danger)">{{ attendance.absent or 0 }}</strong></span>
+        <span>Late: <strong style="color:var(--amber)">{{ attendance.late or 0 }}</strong></span>
+        <span>Total: <strong>{{ attendance.classes or 0 }}</strong></span>
+      </div>
+      <div class="progress {{ 'green' if attendance_pct >= 75 else 'amber' }}"><i style="width:{{ attendance_pct }}%"></i></div>
+      <p class="muted mt-0" style="font-size:11.5px;margin-top:10px">
+        {{ 'Good standing — above the 75% requirement.' if attendance_pct >= 75 else 'Below the 75% requirement. Please contact your faculty advisor.' }}
+      </p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>My results</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('examinations.my_results') }}">All results</a></div>
+    <ul class="item-list">
+      {% for r in results %}<li><span class="dot" style="background:{{ 'var(--green)' if r.passed == r.subjects else 'var(--amber)' }}"></span>
+        <div><div class="item-title">{{ r.exam_name }}</div><div class="item-meta">{{ r.subjects }} subjects · {{ r.passed }} passed</div></div>
+        <span class="item-time">{{ r.pct }}%</span></li>
+      {% else %}<li class="muted">No results published yet.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head">
+    <div>
+      <h3>Latest examination result</h3>
+      <div class="muted" style="font-size:11.5px">
+        {% if latest_exam %}{{ latest_exam.exam_name }} · {{ latest_exam.exam_type|title }} · {{ latest_exam.start_date|date_fmt('%d %B %Y') }}{% else %}No published result is available yet.{% endif %}
+      </div>
+    </div>
+    {% if latest_exam %}
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="badge {{ 'green' if overall_status == 'pass' else 'red' }}">{{ overall_status|title }}</span>
+      <strong>{{ overall_pct }}%</strong>
+    </div>
+    {% endif %}
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Subject</th><th>Code</th><th>Internal</th><th>External</th><th>Total</th><th>Maximum</th><th>Grade</th><th>Result</th></tr></thead>
+    <tbody>
+      {% for r in latest_results %}
+      <tr><td class="cell-title">{{ r.subject_name }}</td><td><span class="tag">{{ r.subject_code }}</span></td>
+        <td>{{ r.internal_marks }}</td><td>{{ r.external_marks }}</td>
+        <td><strong>{{ r.total_marks }}</strong></td><td>{{ r.max_marks }}</td>
+        <td>{{ r.grade }}</td><td>{{ badge(r.status) }}</td></tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No subject-wise result is available yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="card-head"><h3>Upcoming examinations</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('examinations.index') }}">All examinations</a></div>
+    <ul class="item-list">
+      {% for e in upcoming_exams %}<li><span class="dot" style="background:var(--navy)"></span>
+        <div><div class="item-title">{{ e.name }}</div><div class="item-meta">{{ e.exam_type|title }} · {{ e.start_date|date_fmt('%d %b') }} to {{ e.end_date|date_fmt('%d %b') }}</div></div>
+        <span class="item-time">{{ badge(e.status) }}</span></li>
+      {% else %}<li class="muted">No upcoming examinations scheduled.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Today's timetable · {{ today.strftime('%A') }}</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('timetable.index') }}">Full timetable</a></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Pd</th><th>Time</th><th>Subject</th><th>Faculty</th><th>Room</th></tr></thead>
+      <tbody>{% for t in timetable if t.day_of_week == today.strftime('%A') %}<tr>
+        <td>{{ t.period }}</td><td>{{ t.start_time|time_fmt }}</td><td class="cell-title">{{ t.subject_name }}</td>
+        <td>{{ t.faculty_name }}</td><td>{{ t.classroom }}</td></tr>
+      {% else %}<tr><td colspan="5" class="empty">No classes today.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+<div class="grid g3">
+  <div class="card">
+    <div class="card-head"><h3>My books</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('library.issues') }}">Library</a></div>
+    <ul class="item-list">
+      {% for b in books %}<li><span class="dot"></span><div><div class="item-title">{{ b.title }}</div>
+        <div class="item-meta">Due {{ b.due_date|date_fmt }}</div></div></li>
+      {% else %}<li class="muted">No books currently issued.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Notices</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('notices.list_view') }}">All notices</a></div>
+    <ul class="item-list">
+      {% for n in notices %}<li><span class="dot" style="background:var(--amber)"></span>
+        <div><div class="item-title">{{ n.title }}</div><div class="item-meta">{{ n.category|title }}</div></div>
+        <span class="item-time">{{ n.published_at|date_fmt('%d %b') }}</span></li>
+      {% else %}<li class="muted">No notices.</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Upcoming events</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('events.list_view') }}">All events</a></div>
+    <ul class="item-list">
+      {% for e in events %}<li><span class="dot" style="background:var(--green)"></span>
+        <div><div class="item-title">{{ e.title }}</div><div class="item-meta">{{ e.venue or 'Venue TBA' }}</div></div>
+        <span class="item-time">{{ e.event_date|date_fmt('%d %b') }}</span></li>
+      {% else %}<li class="muted">No upcoming events.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

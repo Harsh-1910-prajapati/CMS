@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}Add User{% endblock %}
+{% block page_title %}Add User Account{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Add User Account</h1><p>Create an administrator or staff login manually</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('settings.users') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="card" style="max-width:700px"><div class="form-section"><div class="form-grid">
+  <div class="field"><label>Full name <span class="req">*</span></label><input name="full_name" value="{{ values.full_name or '' }}" required></div>
+  <div class="field"><label>Username <span class="req">*</span></label><input name="username" value="{{ values.username or '' }}" required></div>
+  <div class="field"><label>Email <span class="req">*</span></label><input type="email" name="email" value="{{ values.email or '' }}" required></div>
+  <div class="field"><label>Phone</label><input name="phone" value="{{ values.phone or '' }}"></div>
+  <div class="field"><label>Role <span class="req">*</span></label><select name="role" required>
+    <option value="admin">Administrator</option><option value="faculty">Faculty</option><option value="student">Student</option></select></div>
+  <div class="field"><label>Temporary password <span class="req">*</span></label><input type="password" name="password" minlength="8" required><span class="hint">Minimum 8 characters; user must change at first login.</span></div>
+</div></div>
+<div class="form-actions"><a class="btn btn-secondary" href="{{ url_for('settings.users') }}">Cancel</a>
+  <button class="btn btn-primary" type="submit">{{ icon('check',15) }} Create account</button></div></div></form>
+{% endblock %}

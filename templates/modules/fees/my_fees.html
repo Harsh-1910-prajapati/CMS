@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, stat, badge, empty %}
+{% block title %}My Fees{% endblock %}
+{% block page_title %}My Fees & Payments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Fee Details</h1><p>Semester-wise billing and payment history</p></div></div>
+<div class="grid g4" style="margin-bottom:16px">
+  {{ stat('Total Billed', summary.billed|money, 'file', 'navy') }}
+  {{ stat('Paid', summary.paid|money, 'check', 'green') }}
+  {{ stat('Outstanding', summary.balance|money, 'money', 'amber') }}
+  {{ stat('Pending Items', summary.pending_count or 0, 'clock') }}
+</div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><div class="card-head"><h3>Fee records</h3></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Fee</th><th>Sem</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody>{% for f in rows %}<tr><td class="cell-title">{{ f.fee_type }}<div class="cell-sub">{{ f.academic_year }}</div></td>
+        <td>{{ f.semester }}</td><td>{{ f.amount|money }}</td><td>{{ f.paid_amount|money }}</td>
+        <td>{{ (f.amount-f.paid_amount)|money }}</td><td>{{ badge(f.status) }}</td></tr>
+      {% else %}<tr><td colspan="6" class="empty">No fee records found.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Recent payments</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('fees.payments') }}">All</a></div>
+    <ul class="item-list">{% for p in payments %}<li><span class="dot" style="background:var(--green)"></span>
+      <div><div class="item-title">{{ p.receipt_no }} · {{ p.amount|money }}</div>
+        <div class="item-meta">{{ p.method|replace('_',' ')|title }} · Semester {{ p.semester }}</div></div>
+      <span class="item-time"><a href="{{ url_for('fees.receipt_pdf', payment_id=p.id) }}">{{ icon('download',14) }}</a></span></li>
+    {% else %}<li class="muted">No payments recorded.</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

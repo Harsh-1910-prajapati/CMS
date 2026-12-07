@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty %}
+{% block title %}Student Report{% endblock %}
+{% block page_title %}Student Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Student Report</h1><p>{{ rows|length }} students in selected scope</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('reports.export', kind='students') }}">{{ icon('download',15) }} Export CSV</a></div>
+<div class="card" style="margin-bottom:16px"><div class="filters"><form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <div class="field" style="margin:0"><label>Department</label><select name="department_id"><option value="">All</option>
+    {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if request.args.get('department_id')|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field" style="margin:0"><label>Course</label><select name="course_id"><option value="">All</option>
+    {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('course_id')|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Generate</button><a class="btn btn-ghost" href="{{ url_for('reports.students') }}">Clear</a></form></div></div>
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card"><div class="card-head"><h3>Enrolment by department</h3></div><div class="card-body">
+    {% for b in breakdown %}<div class="mini-stat"><span>{{ b.name }}</span><strong>{{ b.total }}</strong></div>{% endfor %}
+  </div></div>
+  <div class="card"><div class="card-head"><h3>Summary</h3></div><div class="card-body">
+    <div class="mini-stat"><span>Total students</span><strong>{{ rows|length }}</strong></div>
+    <div class="mini-stat"><span>Average attendance</span><strong>{{ (rows|map(attribute='attendance_pct')|select('ne', none)|list|sum / (rows|length or 1))|round(1) }}%</strong></div>
+    <div class="mini-stat"><span>Total outstanding fees</span><strong>{{ rows|sum(attribute='dues')|money }}</strong></div>
+  </div></div>
+</div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Course</th><th>Sem</th><th>Classes</th><th>Attendance</th><th>Dues</th><th>Status</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td><span class="tag">{{ r.student_id }}</span></td><td class="cell-title">{{ r.name }}</td>
+    <td>{{ r.department_name }}</td><td>{{ r.course_name }}</td><td>{{ r.semester }}</td><td>{{ r.classes }}</td>
+    <td>{{ r.attendance_pct if r.attendance_pct is not none else '—' }}%</td><td>{{ r.dues|money }}</td><td>{{ badge(r.status) }}</td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No students in this scope.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

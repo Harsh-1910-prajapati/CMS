@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, stat, pagination, empty %}
+{% block title %}Examinations{% endblock %}
+{% block page_title %}Examinations{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Examination Management</h1><p>Create examinations, publish schedules and manage results</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('examinations.results') }}">{{ icon('file',15) }} Results</a>
+    <a class="btn btn-secondary" href="{{ url_for('examinations.enter_marks') }}">{{ icon('edit',15) }} Enter marks</a>
+    {% if current_user.role == 'admin' %}<a class="btn btn-primary" href="{{ url_for('examinations.create') }}">{{ icon('plus',15) }} New examination</a>{% endif %}</div></div>
+<div class="grid g3" style="margin-bottom:16px">
+  {{ stat('Total Examinations', stats.total, 'clipboard', 'navy') }}
+  {{ stat('Scheduled', stats.scheduled or 0, 'calendar', 'amber') }}
+  {{ stat('Results Published', stats.published or 0, 'check', 'green') }}
+</div>
+<div class="card"><div class="filters">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="margin:0"><label>Course</label><select name="course_id"><option value="">All</option>
+      {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('course_id')|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field" style="margin:0"><label>Semester</label><select name="semester"><option value="">All</option>
+      {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if request.args.get('semester')|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+    <div class="field" style="margin:0"><label>Type</label><select name="exam_type"><option value="">All</option>
+      {% for v in ['internal','midterm','semester','practical'] %}<option value="{{ v }}" {{ 'selected' if request.args.get('exam_type') == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+    <button class="btn btn-secondary" type="submit">Filter</button><a class="btn btn-ghost" href="{{ url_for('examinations.index') }}">Clear</a>
+  </form></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Examination</th><th>Course</th><th>Sem</th><th>Dates</th><th>Subjects</th><th>Results</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+    <tbody>{% for e in page.items %}<tr>
+      <td><a class="cell-title" href="{{ url_for('examinations.schedule', exam_id=e.id) }}">{{ e.name }}</a><div class="cell-sub">{{ e.exam_type|title }} · {{ e.academic_year }}</div></td>
+      <td>{{ e.course_name }}</td><td>{{ e.semester }}</td><td>{{ e.start_date|date_fmt('%d %b') }} – {{ e.end_date|date_fmt('%d %b %Y') }}</td>
+      <td>{{ e.subject_count }}</td><td>{{ e.result_count }}</td><td>{{ badge(e.status) }}</td>
+      <td><div class="actions">
+        <a class="icon-btn" title="Schedule" href="{{ url_for('examinations.schedule', exam_id=e.id) }}">{{ icon('calendar',14) }}</a>
+        {% if current_user.role == 'admin' %}<a class="icon-btn" title="Edit" href="{{ url_for('examinations.edit', exam_id=e.id) }}">{{ icon('edit',14) }}</a>
+        <form method="post" action="{{ url_for('examinations.delete', exam_id=e.id) }}" data-confirm="Delete this examination and its results?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn" type="submit" style="color:var(--danger)">{{ icon('trash',14) }}</button></form>{% endif %}
+      </div></td>
+    </tr>{% else %}<tr><td colspan="8" class="empty">No examinations found.</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

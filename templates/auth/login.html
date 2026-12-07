@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · {{ site_settings.college_short_name or 'College ERP' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% from 'macros.html' import icon %}
+<div class="login-page">
+  <section class="login-visual">
+    <div class="brand-mark" style="width:44px;height:44px;font-size:17px">NIT</div>
+    <h1>One place for every academic operation.</h1>
+    <p>{{ site_settings.college_name or 'College Management System' }} — a complete administration workspace for admissions, attendance, examinations, fees and student services.</p>
+    <div class="login-features">
+      <div>{{ icon('shield', 18) }} Role-based secure access for administration, faculty and students</div>
+      <div>{{ icon('chart', 18) }} Live institutional dashboards and academic reporting</div>
+      <div>{{ icon('graduation', 18) }} Student lifecycle management from admission to results</div>
+    </div>
+  </section>
+  <section class="login-panel">
+    <div class="login-card">
+      <h2>Welcome back</h2>
+      <p>Sign in to continue to your workspace.</p>
+      {% with flashes = get_flashed_messages(with_categories=true) %}
+        {% for category, message in flashes %}
+        <div class="alert {{ 'success' if category == 'success' else 'error' }}">{{ icon('info', 17) }}<span>{{ message }}</span></div>
+        {% endfor %}
+      {% endwith %}
+      <form method="post" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="username">Username or email</label>
+          <input type="text" id="username" name="username" value="{{ request.form.username or '' }}" placeholder="e.g. admin" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit" style="width:100%;margin-top:8px">Sign in</button>
+      </form>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Mark Attendance{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mark Student Attendance</h1><p>Select a subject and date, then record each student's status</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('attendance.index') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<div class="card" style="margin-bottom:16px"><div class="card-body">
+  <form method="get" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="margin:0;min-width:230px"><label>Subject</label><select name="subject_id" required onchange="this.form.submit()">
+      <option value="">— Select subject —</option>
+      {% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if selected_subject|string == s.id|string else '' }}>{{ s.course_name }} · {{ s.name }} ({{ s.code }})</option>{% endfor %}</select></div>
+    <div class="field" style="margin:0"><label>Date</label><input type="date" name="class_date" value="{{ class_date }}" max="{{ now.strftime('%Y-%m-%d') }}"></div>
+    <button class="btn btn-primary" type="submit">Load students</button>
+  </form>
+</div></div>
+{% if selected_subject %}
+<div class="card">
+  <div class="card-head"><h3>Student list · {{ class_date|date_fmt }}</h3>
+    <div style="display:flex;gap:8px"><button type="button" class="btn btn-sm btn-secondary" id="markAllPresent">Mark all present</button>
+      <button type="button" class="btn btn-sm btn-secondary" id="clearAll">Clear</button></div></div>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="subject_id" value="{{ selected_subject }}"><input type="hidden" name="class_date" value="{{ class_date }}">
+    <div class="table-wrap"><table class="data"><thead><tr><th>#</th><th>Student ID</th><th>Name</th><th class="text-center">Present</th><th class="text-center">Absent</th><th class="text-center">Late</th></tr></thead>
+      <tbody>{% for s in students %}<tr><td class="muted">{{ loop.index }}</td><td><span class="tag">{{ s.student_id }}</span></td><td class="cell-title">{{ s.name }}</td>
+        {% for status in ['present','absent','late'] %}<td class="text-center">
+          <input type="radio" name="status_{{ s.id }}" value="{{ status }}" class="att-radio" {{ 'checked' if existing.get(s.id) == status else '' }} required>
+        </td>{% endfor %}</tr>
+      {% else %}<tr><td colspan="6" class="empty">No students enrolled in this course and semester.</td></tr>{% endfor %}</tbody></table></div>
+    {% if students %}<div class="card-foot" style="display:flex;justify-content:flex-end"><button class="btn btn-primary" type="submit">{{ icon('check',15) }} Save attendance</button></div>{% endif %}
+  </form>
+</div>
+{% else %}
+<div class="card">{{ empty('Select a subject and date to begin marking attendance.') }}</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById('markAllPresent')?.addEventListener('click', function(){
+  document.querySelectorAll('input[value="present"]').forEach(function(el){ if(el.classList.contains('att-radio')) el.checked = true; });
+});
+document.getElementById('clearAll')?.addEventListener('click', function(){
+  document.querySelectorAll('.att-radio').forEach(function(el){ el.checked = false; });
+});
+</script>{% endblock %}

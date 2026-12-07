@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}{{ 'Edit Timetable Slot' if record else 'Add Timetable Slot' }}{% endblock %}
+{% block page_title %}{{ 'Edit Timetable Slot' if record else 'Add Timetable Slot' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit Timetable Slot' if record else 'Add Timetable Slot' }}</h1><p>The system prevents class, faculty and classroom conflicts</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('timetable.index') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="card" style="max-width:900px"><div class="form-section"><div class="form-grid">
+  <div class="field"><label>Course <span class="req">*</span></label><select name="course_id" required><option value="">— Select —</option>
+    {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if values.course_id|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Department <span class="req">*</span></label><select name="department_id" required><option value="">— Select —</option>
+    {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if values.department_id|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Semester <span class="req">*</span></label><select name="semester" required>
+    {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if values.semester|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Academic year</label><input name="academic_year" value="{{ values.academic_year or year }}" required></div>
+  <div class="field"><label>Day <span class="req">*</span></label><select name="day_of_week" required>
+    {% for d in days %}<option value="{{ d }}" {{ 'selected' if values.day_of_week == d else '' }}>{{ d }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Period <span class="req">*</span></label><select name="period" required>
+    {% for p, s, e in periods %}<option value="{{ p }}" {{ 'selected' if values.period|string == p|string else '' }}>Period {{ p }} ({{ s }}–{{ e }})</option>{% endfor %}</select></div>
+  <div class="field"><label>Start time <span class="req">*</span></label><input type="time" name="start_time" value="{{ values.start_time or '09:00' }}" required></div>
+  <div class="field"><label>End time <span class="req">*</span></label><input type="time" name="end_time" value="{{ values.end_time or '09:50' }}" required></div>
+  <div class="field"><label>Subject <span class="req">*</span></label><select name="subject_id" required><option value="">— Select —</option>
+    {% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if values.subject_id|string == s.id|string else '' }}>{{ s.name }} ({{ s.code }})</option>{% endfor %}</select></div>
+  <div class="field"><label>Faculty <span class="req">*</span></label><select name="faculty_id" required><option value="">— Select —</option>
+    {% for f in faculty %}<option value="{{ f.id }}" {{ 'selected' if values.faculty_id|string == f.id|string else '' }}>{{ f.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Classroom <span class="req">*</span></label><input name="classroom" value="{{ values.classroom or '' }}" placeholder="e.g. Room A-201" required></div>
+</div></div>
+<div class="form-actions"><a class="btn btn-secondary" href="{{ url_for('timetable.index') }}">Cancel</a>
+  <button class="btn btn-primary" type="submit">{{ icon('check',15) }} Save slot</button></div></div></form>
+{% endblock %}

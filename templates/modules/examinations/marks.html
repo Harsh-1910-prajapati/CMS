@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Enter Marks{% endblock %}
+{% block page_title %}Enter Marks{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Enter Examination Marks</h1><p>Grades, percentages and pass status are calculated automatically</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('examinations.index') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<div class="card" style="margin-bottom:16px"><div class="card-body">
+  <form method="get" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="margin:0;min-width:220px"><label>Examination</label><select name="exam_id" required onchange="this.form.submit()">
+      <option value="">— Select examination —</option>
+      {% for e in exams %}<option value="{{ e.id }}" {{ 'selected' if exam_id|string == e.id|string else '' }}>{{ e.name }} · {{ e.course_name }}</option>{% endfor %}</select></div>
+    {% if exam_id %}<div class="field" style="margin:0;min-width:200px"><label>Subject</label><select name="subject_id" required onchange="this.form.submit()">
+      <option value="">— Select subject —</option>
+      {% for s in subjects %}<option value="{{ s.subject_id }}" {{ 'selected' if subject_id|string == s.subject_id|string else '' }}>{{ s.name }}</option>{% endfor %}</select></div>{% endif %}
+  </form>
+</div></div>
+{% if exam_id and subject_id %}
+<div class="card">
+  <div class="card-head"><h3>Marks entry · Maximum {{ max_marks|float|round|int }} marks</h3>
+    <span class="muted" style="font-size:11.5px">Internal + External = Total · 40% required to pass</span></div>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="exam_id" value="{{ exam_id }}"><input type="hidden" name="subject_id" value="{{ subject_id }}">
+    <div class="table-wrap"><table class="data"><thead><tr><th>Student ID</th><th>Student</th><th>Internal (max {{ (max_marks|float/2)|round|int }})</th><th>External (max {{ max_marks|float|round|int }})</th><th>Current result</th></tr></thead>
+      <tbody>{% for s in students %}
+        {% set r = existing.get(s.id) %}
+        <tr><td><span class="tag">{{ s.student_id }}</span></td><td class="cell-title">{{ s.name }}</td>
+          <td><input type="number" step="0.5" min="0" max="{{ (max_marks|float/2)|round|int }}" name="internal_{{ s.id }}" value="{{ r.internal_marks if r else '' }}" style="width:100px;padding:6px 8px;border:1px solid var(--border);border-radius:6px"></td>
+          <td><input type="number" step="0.5" min="0" max="{{ max_marks|float|round|int }}" name="external_{{ s.id }}" value="{{ r.external_marks if r else '' }}" style="width:100px;padding:6px 8px;border:1px solid var(--border);border-radius:6px"></td>
+          <td>{% if r %}<span class="badge {{ 'green' if r.status == 'pass' else 'red' }}">{{ r.grade }} · {{ r.percentage }}%</span>{% else %}<span class="muted">Not entered</span>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5" class="empty">No students enrolled for this examination.</td></tr>{% endfor %}</tbody></table></div>
+    {% if students %}<div class="card-foot" style="text-align:right"><button class="btn btn-primary" type="submit">{{ icon('check',15) }} Save marks</button></div>{% endif %}
+  </form>
+</div>
+{% else %}<div class="card">{{ empty('Select an examination and subject to enter marks.') }}</div>{% endif %}
+{% endblock %}

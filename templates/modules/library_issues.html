@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, pagination, empty %}
+{% block title %}Book Issues{% endblock %}
+{% block page_title %}Book Issues & Returns{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Book Issues</h1><p>Track issued books, due dates and returns</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('library.list_view') }}">{{ icon('library',15) }} Book catalogue</a>
+  {% if current_user.role == 'admin' %}<a class="btn btn-primary" href="{{ url_for('library.issue_book') }}">{{ icon('plus',15) }} Issue book</a>{% endif %}</div></div>
+<div class="card"><div class="filters"><form method="get" style="display:flex;gap:10px;align-items:flex-end">
+  <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Student or book title..." style="padding:7px 10px;border:1px solid var(--border);border-radius:7px">
+  <div class="field" style="margin:0"><label>Status</label><select name="status"><option value="">All</option>
+    {% for v in ['issued','returned','lost'] %}<option value="{{ v }}" {{ 'selected' if request.args.get('status') == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Filter</button></form></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Book</th><th>Student</th><th>Issue date</th><th>Due date</th><th>Return date</th><th>Fine</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+    <tbody>{% for i in page.items %}<tr><td class="cell-title">{{ i.book_title }}<div class="cell-sub">{{ i.author }}</div></td>
+      <td>{{ i.student_name }}<div class="cell-sub">{{ i.student_id }}</div></td><td>{{ i.issue_date|date_fmt }}</td>
+      <td>{{ i.due_date|date_fmt }}{% if i.status == 'issued' and i.due_date < today %}<div class="cell-sub" style="color:var(--danger)">Overdue</div>{% endif %}</td>
+      <td>{{ i.return_date|date_fmt }}</td><td>{{ i.fine_amount|money }}</td><td>{{ badge(i.status) }}</td>
+      <td class="text-right">{% if i.status == 'issued' and current_user.role == 'admin' %}
+        <form method="post" action="{{ url_for('library.return_book', issue_id=i.id) }}" data-confirm="Confirm return of this book?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary" type="submit">Return</button></form>
+      {% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="8" class="empty">No book issues found.</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

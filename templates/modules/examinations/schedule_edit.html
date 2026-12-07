@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Edit Schedule · {{ exam.name }}{% endblock %}
+{% block page_title %}Edit Examination Schedule{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ exam.name }}</h1><p>Add subjects, dates and maximum marks to the schedule</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('examinations.schedule', exam_id=exam.id) }}">{{ icon('arrow-left',15) }} View schedule</a></div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><div class="card-head"><h3>Scheduled subjects</h3></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Subject</th><th>Date</th><th>Time</th><th>Max</th><th></th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td class="cell-title">{{ r.subject_name }}</td><td>{{ r.exam_date|date_fmt('%d %b') }}</td>
+        <td>{{ r.start_time|time_fmt }}–{{ r.end_time|time_fmt }}</td><td>{{ r.max_marks|float|round|int }}</td>
+        <td><form method="post" action="{{ url_for('examinations.schedule_remove', exam_id=exam.id, row_id=r.id) }}" data-confirm="Remove this subject from the schedule?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn" style="color:var(--danger)">{{ icon('trash',14) }}</button></form></td></tr>
+      {% else %}<tr><td colspan="5" class="empty">Nothing scheduled yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Add subject</h3></div><div class="card-body">
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label>Subject</label><select name="subject_id" required><option value="">— Select —</option>
+        {% for s in subjects %}<option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>{% endfor %}</select></div>
+      <div class="field"><label>Examination date</label><input type="date" name="exam_date" value="{{ exam.start_date }}" required></div>
+      <div class="form-grid"><div class="field"><label>Start time</label><input type="time" name="start_time" value="09:00"></div>
+        <div class="field"><label>End time</label><input type="time" name="end_time" value="12:00"></div></div>
+      <div class="field"><label>Maximum marks</label><input type="number" name="max_marks" value="100" min="1" required></div>
+      <button class="btn btn-primary" type="submit">{{ icon('plus',15) }} Add to schedule</button>
+    </form></div></div>
+</div>
+{% endblock %}

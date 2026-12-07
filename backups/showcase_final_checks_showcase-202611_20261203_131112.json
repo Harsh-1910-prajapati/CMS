@@ -1,0 +1,116 @@
+{
+  "generated_at": "2026-12-03 13:11:12.683417",
+  "timezone": "Asia/Kolkata",
+  "batch_tag": "showcase-202611",
+  "period": {
+    "first": "2026-11-01",
+    "last": "2026-11-30",
+    "label": "November 2026",
+    "working_days": 25
+  },
+  "checks_total": 20,
+  "checks_passed": 20,
+  "checks_failed": 0,
+  "results": [
+    {
+      "name": "01 Schema migration",
+      "status": "PASS",
+      "detail": "6 generated-data tables tagged; student and faculty attendance accept late."
+    },
+    {
+      "name": "02 Backup and generation report",
+      "status": "PASS",
+      "detail": "college_erp_before_academic_showcase_20261203_124101.sql (189816 bytes); latest report showcase_generation_report_showcase-202611_20261203_130542.json."
+    },
+    {
+      "name": "03 Generated row counts",
+      "status": "PASS",
+      "detail": "Generated rows: attendance=840, faculty_attendance=75, examinations=8, exam_subjects=20, results=80, book_issues=16."
+    },
+    {
+      "name": "04 Student/faculty coverage",
+      "status": "PASS",
+      "detail": "All 12 students have attendance, results and library issues; all 5 faculty have attendance."
+    },
+    {
+      "name": "05 Student attendance calendar",
+      "status": "PASS",
+      "detail": "25 generated student attendance dates match the 25 Mon-Sat working days of November 2026."
+    },
+    {
+      "name": "06 Student attendance distribution",
+      "status": "PASS",
+      "detail": "present=692 (82.4%), absent=105 (12.5%), late=43 (5.1%)."
+    },
+    {
+      "name": "07 Faculty attendance distribution",
+      "status": "PASS",
+      "detail": "present=68, absent=6, late=1; official + generated rows cover all 25 working days without overwriting official records."
+    },
+    {
+      "name": "08 Examination and result coverage",
+      "status": "PASS",
+      "detail": "8 exams / 20 subjects / 80 results; all 12 students have at least two exam attempts across four groups."
+    },
+    {
+      "name": "09 Result integrity and grades",
+      "status": "PASS",
+      "detail": "80 results validated; totals, percentages and pass/fail are consistent; 3 students have full marks and 14 subject results are fails."
+    },
+    {
+      "name": "10 Library issue coverage",
+      "status": "PASS",
+      "detail": "16 generated issues for 12 students: 10 active, 6 returned; 8 students hold one book and 4 hold two."
+    },
+    {
+      "name": "11 Library availability consistency",
+      "status": "PASS",
+      "detail": "Availability matches quantity minus active issues for every title (21 copies, 7 available, 14 on loan)."
+    },
+    {
+      "name": "12 Today timetable and schedules",
+      "status": "PASS",
+      "detail": "Thursday, 2026-12-03: 6 existing timetable slots, 2 faculty, BCA semester 1."
+    },
+    {
+      "name": "13 Admin dashboard",
+      "status": "PASS",
+      "detail": "Admin dashboard renders today's timetable, attendance, exam performance, library and upcoming exams from live queries."
+    },
+    {
+      "name": "14 Faculty dashboards and privacy",
+      "status": "PASS",
+      "detail": "All 5 faculty dashboards render own data; cross-faculty profile access returns 403."
+    },
+    {
+      "name": "15 Student dashboards",
+      "status": "PASS",
+      "detail": "All 12 student dashboards render attendance, late days, subject-wise marks, overall result and upcoming exams."
+    },
+    {
+      "name": "16 Report pages",
+      "status": "PASS",
+      "detail": "All 9 report pages render; attendance defaults to November 2026 and shows late arrivals."
+    },
+    {
+      "name": "17 CSV exports",
+      "status": "PASS",
+      "detail": "7 CSV exports verified with BOM, MIME type, filenames, exact headers and 163 total rows."
+    },
+    {
+      "name": "18 No flagged rows",
+      "status": "PASS",
+      "detail": "19 tables have zero flagged rows; no legacy generated-data setting exists."
+    },
+    {
+      "name": "19 Role boundaries",
+      "status": "PASS",
+      "detail": "Admin access allowed; student blocked from directories/settings/faculty; faculty blocked from settings and other faculty profiles."
+    },
+    {
+      "name": "20 Idempotent regeneration",
+      "status": "PASS",
+      "detail": "Generator re-run completed without creating duplicate rows; all batch counts remained identical."
+    }
+  ]
+}

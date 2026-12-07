@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty %}
+{% block title %}Attendance History · {{ student.name }}{% endblock %}
+{% block page_title %}Attendance History{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'My Attendance' if own else student.name ~ ' · Attendance' }}</h1>
+  <p>{{ student.student_id }} · {{ student.course_name }} · Semester {{ student.semester }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('attendance.my_attendance' if own else 'students.profile', **({} if own else {'student_id': student.id})) }}">{{ icon('arrow-left',15) }} Back</a></div>
+<div class="grid g3" style="margin-bottom:16px">
+  <div class="card stat-card"><div><div class="stat-label">Overall attendance</div><div class="stat-value">{{ overall }}%</div>
+    <div class="stat-foot">{{ total.present or 0 }} present of {{ total.classes or 0 }} classes</div></div><div class="stat-icon green">{{ icon('calendar-check',20) }}</div></div>
+  <div class="card stat-card"><div><div class="stat-label">Absent</div><div class="stat-value">{{ (total.classes or 0) - (total.present or 0) }}</div><div class="stat-foot">Classes missed</div></div><div class="stat-icon amber">{{ icon('warning',20) }}</div></div>
+  <div class="card stat-card"><div><div class="stat-label">Requirement</div><div class="stat-value">75%</div><div class="stat-foot">Minimum attendance</div></div><div class="stat-icon navy">{{ icon('shield',20) }}</div></div>
+</div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><div class="card-head"><h3>Subject-wise summary</h3></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Subject</th><th>Classes</th><th>Present</th><th>%</th></tr></thead>
+      <tbody>{% for s in subjects %}<tr><td class="cell-title">{{ s.name }} <span class="tag">{{ s.code }}</span></td><td>{{ s.classes }}</td><td>{{ s.present }}</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="progress {{ 'green' if s.percentage >= 75 else 'amber' }}" style="flex:1"><i style="width:{{ s.percentage }}%"></i></div>{{ s.percentage }}%</div></td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No subject data.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><h3>Recent records</h3></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Subject</th><th>Status</th></tr></thead>
+      <tbody>{% for h in history %}<tr><td>{{ h.class_date|date_fmt('%d %b %Y') }}</td><td>{{ h.subject_name }}</td><td>{{ badge(h.status) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No attendance records.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

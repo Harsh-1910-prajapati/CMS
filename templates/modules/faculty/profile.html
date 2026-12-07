@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty %}
+{% block title %}{{ faculty.first_name }} {{ faculty.last_name }}{% endblock %}
+{% block page_title %}Faculty Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ faculty.first_name }} {{ faculty.last_name }}</h1>
+  <p>{{ faculty.faculty_id }} · {{ faculty.designation }} · {{ faculty.department_name }}</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('faculty.list_view') }}">{{ icon('arrow-left',15) }} Back</a>
+  {% if current_user.role == 'admin' %}<a class="btn btn-secondary" href="{{ url_for('faculty.edit', faculty_id=faculty.id) }}">{{ icon('edit',15) }} Edit</a>
+  <a class="btn btn-primary" href="{{ url_for('faculty.assign_subjects', faculty_id=faculty.id) }}">{{ icon('book-open',15) }} Assign subjects</a>{% endif %}</div></div>
+<div class="card" style="margin-bottom:16px"><div class="profile-head">
+  {% if faculty.photo_path %}<img class="avatar" src="{{ url_for('static', filename=faculty.photo_path) }}" alt="">{% else %}<span class="avatar">{{ faculty.first_name[:1] }}{{ faculty.last_name[:1] }}</span>{% endif %}
+  <div><h2>{{ faculty.first_name }} {{ faculty.last_name }}</h2><p>{{ faculty.email }} · {{ faculty.phone or 'No phone' }}</p>
+  <div style="display:flex;gap:8px;margin-top:6px">{{ badge(faculty.status) }}<span class="tag">{{ faculty.faculty_id }}</span></div></div>
+</div></div>
+<div class="grid g2" style="align-items:start">
+  <div class="stack">
+    <div class="card"><div class="card-head"><h3>Professional details</h3></div><div class="card-body"><div class="kv">
+      <div><div class="k">Department</div><div class="v">{{ faculty.department_name }}</div></div>
+      <div><div class="k">Designation</div><div class="v">{{ faculty.designation }}</div></div>
+      <div><div class="k">Qualification</div><div class="v">{{ faculty.qualification or '—' }}</div></div>
+      <div><div class="k">Joining date</div><div class="v">{{ faculty.join_date|date_fmt }}</div></div>
+      <div><div class="k">Login username</div><div class="v">{{ faculty.username or '—' }}</div></div>
+      <div><div class="k">Attendance</div><div class="v">{{ attendance.present or 0 }} / {{ attendance.total or 0 }} days present</div></div>
+    </div></div></div>
+    <div class="card"><div class="card-head"><h3>Assigned subjects</h3></div>
+      <div class="table-wrap"><table class="data"><thead><tr><th>Subject</th><th>Course</th><th>Sem</th><th>Year</th></tr></thead>
+      <tbody>{% for a in assigned %}<tr><td class="cell-title">{{ a.subject_name }} <span class="tag">{{ a.subject_code }}</span></td><td>{{ a.course_name }}</td><td>{{ a.semester }}</td><td>{{ a.academic_year }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No subjects assigned.</td></tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  <div class="card"><div class="card-head"><h3>Teaching schedule</h3><a class="btn btn-sm btn-ghost" href="{{ url_for('timetable.faculty_schedule', faculty_id=faculty.id) }}">Full timetable</a></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Pd</th><th>Time</th><th>Subject</th><th>Room</th></tr></thead>
+    <tbody>{% for s in schedule %}<tr><td>{{ s.day_of_week[:3] }}</td><td>{{ s.period }}</td><td>{{ s.start_time|time_fmt }}</td><td>{{ s.subject_name }}</td><td>{{ s.classroom }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No scheduled classes.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

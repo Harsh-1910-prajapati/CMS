@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="grid g2" style="align-items:start">
+  <div class="stack">
+    <div class="card">
+      <div class="profile-head">
+        {% set photo = current_user.student_photo or current_user.faculty_photo %}
+        <span class="avatar">
+          {% if photo %}<img src="{{ url_for('static', filename=photo) }}" alt="Profile photo">{% else %}{{ user.full_name[:1]|upper }}{% endif %}
+        </span>
+        <div><h2>{{ user.full_name }}</h2><p>{{ user.email }}</p>
+        <span class="role-pill">{{ user.role }}</span></div>
+      </div>
+      <div class="card-body" style="border-top:1px solid var(--border)">
+        <div class="kv">
+          <div><div class="k">Username</div><div class="v">{{ user.username }}</div></div>
+          <div><div class="k">Account status</div><div class="v">{{ user.status|title }}</div></div>
+          <div><div class="k">Phone</div><div class="v">{{ user.phone or '—' }}</div></div>
+          <div><div class="k">Last sign in</div><div class="v">{{ user.last_login|date_fmt('%d %b %Y, %H:%M') }}</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>{{ 'Student record' if user.role == 'student' else ('Faculty record' if user.role == 'faculty' else 'Administrator') }}</h3></div>
+      <div class="card-body">
+        {% if person %}<div class="kv">
+          {% for label, value in extra %}<div><div class="k">{{ label }}</div><div class="v">{{ value if value is not none else '—' }}</div></div>{% endfor %}
+        </div>{% else %}<p class="muted mb-0">No linked personnel record.</p>{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Account security</h3></div>
+      <div class="card-body">
+        <p class="muted" style="font-size:12.5px">Keep your password private and change it periodically.</p>
+        <a class="btn btn-secondary" href="{{ url_for('auth.change_password') }}">{{ icon('shield', 15) }} Change password</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Edit my details</h3></div>
+    <form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-section"><div class="form-grid">
+        <div class="field"><label>Username</label><input name="username" value="{{ values.username }}" required maxlength="60"></div>
+        <div class="field"><label>Full name</label><input name="full_name" value="{{ values.full_name }}" required maxlength="120"></div>
+        <div class="field"><label>Email</label><input type="email" name="email" value="{{ values.email }}" required maxlength="120"></div>
+        <div class="field"><label>Phone</label><input name="phone" value="{{ values.phone }}" maxlength="20"></div>
+        {% if person %}<div class="field wide"><label>Profile photo</label><input type="file" name="photo" accept="image/png,image/jpeg,image/gif"></div>{% endif %}
+      </div></div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{{ icon('check',15) }} Save profile</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

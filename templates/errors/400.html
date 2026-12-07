@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Request expired</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"></head>
+<body>
+<div class="card" style="max-width:520px;margin:12vh auto;text-align:center;padding:40px">
+  <h2>Request expired</h2>
+  <p class="muted" style="margin:12px 0 20px">{{ message }}</p>
+  <a href="{{ request.path }}" class="btn btn-primary">Reload page</a>
+</div>
+</body></html>

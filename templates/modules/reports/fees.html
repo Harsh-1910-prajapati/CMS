@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, stat, empty %}
+{% block title %}Fee Collection Report{% endblock %}
+{% block page_title %}Fee Collection Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Fee Collection Report</h1><p>Billing, collections and outstanding dues</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('reports.export', kind='fees') }}">{{ icon('download',15) }} Export CSV</a></div>
+<div class="grid g3" style="margin-bottom:16px">
+  {{ stat('Total Billed', totals.billed|money, 'file', 'navy') }}
+  {{ stat('Collected', totals.collected|money, 'wallet', 'green') }}
+  {{ stat('Outstanding', totals.balance|money, 'money', 'amber') }}
+</div>
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card"><div class="card-head"><h3>Monthly collections</h3></div><div class="card-body">
+    <div class="chart-box"><canvas data-chart="bar" data-labels='{{ monthly|map(attribute="label")|list|tojson }}' data-values='{{ monthly|map(attribute="total")|list|tojson }}' data-color="#2563EB"></canvas></div>
+  </div></div>
+  <div class="card"><div class="card-head"><h3>Payment methods</h3></div><div class="card-body">
+    {% for m in methods %}<div class="mini-stat"><span>{{ m.method|replace('_',' ')|title }} <span class="muted">({{ m.count }} payments)</span></span><strong>{{ m.total|money }}</strong></div>
+    {% else %}<p class="muted">No payments recorded.</p>{% endfor %}
+  </div></div>
+</div>
+<div class="card"><div class="card-head"><h3>Outstanding dues by student</h3></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Student ID</th><th>Name</th><th>Course</th><th>Billed</th><th>Paid</th><th>Balance</th></tr></thead>
+    <tbody>{% for d in dues %}<tr><td><span class="tag">{{ d.student_id }}</span></td><td class="cell-title">{{ d.name }}</td><td>{{ d.course_name }}</td>
+      <td>{{ d.billed|money }}</td><td>{{ d.paid|money }}</td><td style="color:var(--danger)">{{ d.balance|money }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No outstanding dues.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

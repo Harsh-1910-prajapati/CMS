@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% set bp = request.endpoint.split('.')[0] %}
+{% block title %}{{ 'Edit' if record else 'Add' }} {{ cfg.singular }}{% endblock %}
+{% block page_title %}{{ 'Edit' if record else 'Add' }} {{ cfg.singular }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Edit' if record else 'Add' }} {{ cfg.singular }}</h1><p>{{ cfg.title }} · complete the details below</p></div>
+  <a class="btn btn-secondary" href="{{ url_for(bp ~ '.list_view') }}">{{ icon('arrow-left', 15) }} Back to {{ cfg.title }}</a>
+</div>
+<div class="card" style="max-width:900px">
+  <form method="post" enctype="multipart/form-data" action="{{ form_action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section"><h3>{{ cfg.singular }} details</h3>
+      <div class="form-grid">
+      {% for f in cfg.fields %}
+        {% if not (f.get('admin_only') and current_user.role != 'admin') %}
+        <div class="field {{ 'wide' if f.get('wide') else '' }}">
+          <label>{{ f.label }}{% if f.required %}<span class="req"> *</span>{% endif %}</label>
+          {% set val = values.get(f.name) if values else None %}
+          {% if f.type == 'select' %}
+            <select name="{{ f.name }}" {{ 'required' if f.required else '' }}>
+              <option value="">— Select —</option>
+              {% for opt_value, opt_label in field_options(f) %}
+              <option value="{{ opt_value }}" {{ 'selected' if val|string == opt_value|string else '' }}>{{ opt_label }}</option>
+              {% endfor %}
+            </select>
+          {% elif f.type == 'textarea' %}
+            <textarea name="{{ f.name }}" {{ 'required' if f.required else '' }}>{{ val or '' }}</textarea>
+          {% elif f.type == 'file' %}
+            <input type="file" name="{{ f.name }}" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+            {% if record and record.get(f.name ~ '_path') %}<span class="hint">Current file: <a href="{{ url_for('static', filename=record.get(f.name ~ '_path')) }}" target="_blank">View</a></span>{% endif %}
+          {% else %}
+            <input type="{{ f.type }}" name="{{ f.name }}" value="{{ val if val is not none else (f.get('default') or '') }}"
+              {{ 'required' if f.required else '' }} {{ 'min=' ~ f.min if f.min is defined else '' }} {{ 'max=' ~ f.max if f.max is defined else '' }}
+              {{ 'placeholder=' ~ f.placeholder if f.get('placeholder') else '' }}>
+          {% endif %}
+          {% if f.get('hint') %}<span class="hint">{{ f.hint }}</span>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ url_for(bp ~ '.list_view') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{{ icon('check', 15) }} {{ 'Save changes' if record else 'Create ' ~ cfg.singular }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

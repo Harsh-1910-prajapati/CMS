@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, pagination, empty %}
+{% set bp = request.endpoint.split('.')[0] %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block page_title %}{{ cfg.title }}{% endblock %}
+{% block breadcrumb %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ cfg.title }}</h1>
+    <p>{{ cfg.get('page_header_extra') or 'Manage and review ' ~ cfg.title|lower ~ ' records.' }}</p></div>
+  {% if current_user.role == 'admin' or bp not in ('notices','events','complaints','library') %}
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ url_for(bp ~ '.add') }}">{{ icon('plus', 15) }} Add {{ cfg.singular }}</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="filters">
+    <form class="search-form" method="get">
+      {% for key, value in active_filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <input type="search" name="q" value="{{ search }}" placeholder="Search {{ cfg.title|lower }}..." class="field-input">
+      <button class="btn btn-secondary" type="submit">{{ icon('search', 15) }}</button>
+    </form>
+    {% if cfg.get('filters') %}
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-left:auto">
+      <input type="hidden" name="q" value="{{ search }}">
+      {% for f in cfg.filters %}
+      <div class="field" style="min-width:130px">
+        <label>{{ f.label }}</label>
+        <select name="{{ f.name }}">
+          <option value="">All</option>
+          {% for value, label in field_options(f) %}
+          <option value="{{ value }}" {{ 'selected' if active_filters.get(f.name)|string == value|string else '' }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+      <button class="btn btn-secondary" type="submit">Filter</button>
+      <a class="btn btn-ghost" href="{{ url_for(bp ~ '.list_view') }}">Clear</a>
+    </form>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr>
+        {% for key, label in cfg.columns %}<th>{{ label }}</th>{% endfor %}
+        <th class="text-right">Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for row in page.items %}
+        <tr>
+          {% for key, label in cfg.columns %}
+          <td>
+            {% if key == 'status' %}{{ badge(row.status) }}
+            {% elif key in ('created_at','published_at','expires_at','event_date','due_date') %}{{ row[key]|date_fmt }}
+            {% elif key in ('amount','paid_amount','fine_amount') %}{{ row[key]|money }}
+            {% elif loop.first and cfg.get('detail_endpoint') %}
+              <a class="cell-title" href="{{ url_for(cfg.detail_endpoint, **{cfg.get('detail_param','record_id'): row.id}) }}">{{ row[key] }}</a>
+            {% else %}<span class="cell-title">{{ row[key] if row[key] is not none else '—' }}</span>{% endif %}
+          </td>
+          {% endfor %}
+          <td><div class="actions">
+            {% if cfg.get('detail_endpoint') %}
+            <a class="icon-btn" title="View" href="{{ url_for(cfg.detail_endpoint, **{cfg.get('detail_param','record_id'): row.id}) }}">{{ icon('eye', 14) }}</a>
+            {% endif %}
+            {% if current_user.role == 'admin' or bp == 'complaints' %}
+            <a class="icon-btn" title="Edit" href="{{ url_for(bp ~ '.edit', record_id=row.id) }}">{{ icon('edit', 14) }}</a>
+            {% endif %}
+            {% if current_user.role == 'admin' %}
+            <form method="post" action="{{ url_for(bp ~ '.delete', record_id=row.id) }}" data-confirm="Delete this {{ cfg.singular|lower }}? This cannot be undone.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="icon-btn" title="Delete" type="submit" style="color:var(--danger)">{{ icon('trash', 14) }}</button>
+            </form>
+            {% endif %}
+          </div></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="{{ cfg.columns|length + 1 }}">{{ empty('No ' ~ cfg.title|lower ~ ' match your search.') }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

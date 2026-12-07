@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, pagination, empty %}
+{% block title %}Students{% endblock %}
+{% block page_title %}Students{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Student Management</h1><p>Admissions, records and academic profiles · {{ page.total }} students found</p></div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url_for('reports.students') }}">{{ icon('chart',15) }} Student report</a>
+    {% if current_user.role == 'admin' %}<a class="btn btn-primary" href="{{ url_for('students.add') }}">{{ icon('plus',15) }} New admission</a>{% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="filters">
+    <form class="search-form" method="get">
+      {% for key, value in active.items() if key != 'page' and value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Name, student ID or email...">
+      <button class="btn btn-secondary" type="submit">{{ icon('search',15) }}</button>
+    </form>
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;margin-left:auto">
+      <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
+      <div class="field" style="min-width:140px"><label>Department</label><select name="department_id"><option value="">All</option>
+        {% for d in filters.departments %}<option value="{{ d.id }}" {{ 'selected' if active.get('department_id')|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+      <div class="field" style="min-width:140px"><label>Course</label><select name="course_id"><option value="">All</option>
+        {% for c in filters.courses %}<option value="{{ c.id }}" {{ 'selected' if active.get('course_id')|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="field" style="min-width:100px"><label>Semester</label><select name="semester"><option value="">All</option>
+        {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if active.get('semester')|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+      <div class="field" style="min-width:110px"><label>Status</label><select name="status"><option value="">All</option>
+        <option value="active" {{ 'selected' if active.get('status') == 'active' else '' }}>Active</option>
+        <option value="inactive" {{ 'selected' if active.get('status') == 'inactive' else '' }}>Inactive</option>
+        <option value="graduated" {{ 'selected' if active.get('status') == 'graduated' else '' }}>Graduated</option></select></div>
+      <button class="btn btn-secondary" type="submit">Filter</button>
+      <a class="btn btn-ghost" href="{{ url_for('students.list_view') }}">Clear</a>
+    </form>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Student</th><th>Student ID</th><th>Department</th><th>Course</th><th>Sem</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+    <tbody>{% for s in page.items %}<tr>
+      <td><a class="cell-title" href="{{ url_for('students.profile', student_id=s.id) }}">{{ s.first_name }} {{ s.last_name }}</a>
+        <div class="cell-sub">{{ s.email }}</div></td>
+      <td><span class="tag">{{ s.student_id }}</span></td>
+      <td>{{ s.department_name or '—' }}</td><td>{{ s.course_name or '—' }}</td><td>{{ s.semester }}</td>
+      <td>{{ badge(s.status) }}</td>
+      <td><div class="actions">
+        <a class="icon-btn" title="Profile" href="{{ url_for('students.profile', student_id=s.id) }}">{{ icon('eye',14) }}</a>
+        {% if current_user.role == 'admin' %}
+        <a class="icon-btn" title="Edit" href="{{ url_for('students.edit', student_id=s.id) }}">{{ icon('edit',14) }}</a>
+        <form method="post" action="{{ url_for('students.delete', student_id=s.id) }}" data-confirm="Delete {{ s.first_name }} {{ s.last_name }} and all linked records?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-btn" type="submit" title="Delete" style="color:var(--danger)">{{ icon('trash',14) }}</button></form>
+        {% endif %}
+      </div></td>
+    </tr>{% else %}<tr><td colspan="7">{{ empty('No students match your filters.') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

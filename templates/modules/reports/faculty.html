@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Faculty Report{% endblock %}
+{% block page_title %}Faculty Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Faculty Report</h1><p>Staff strength, qualifications and teaching workload</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('reports.export', kind='faculty') }}">{{ icon('download',15) }} Export CSV</a></div>
+<div class="card" style="margin-bottom:16px"><div class="filters"><form method="get" style="display:flex;gap:10px;align-items:flex-end">
+  <div class="field" style="margin:0"><label>Department</label><select name="department_id"><option value="">All departments</option>
+    {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if request.args.get('department_id')|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Generate</button></form></div></div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Faculty ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Qualification</th><th>Subjects</th><th>Sessions</th><th>Present days</th><th>Joined</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td><span class="tag">{{ r.faculty_id }}</span></td><td class="cell-title">{{ r.name }}</td>
+    <td>{{ r.department_name }}</td><td>{{ r.designation }}</td><td>{{ r.qualification or '—' }}</td><td>{{ r.subjects }}</td><td>{{ r.sessions }}</td><td>{{ r.present_days }}</td><td>{{ r.join_date|date_fmt }}</td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No faculty found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

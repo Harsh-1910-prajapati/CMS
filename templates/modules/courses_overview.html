@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, stat %}
+{% block title %}Courses & Subjects{% endblock %}
+{% block page_title %}Courses & Subjects{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Courses & Subjects</h1><p>Manage academic programmes and their semester-wise subjects.</p></div></div>
+<div class="grid g3" style="margin-bottom:16px">
+  {{ stat('Courses', stats.courses, 'graduation', 'navy') }}
+  {{ stat('Subjects', stats.subjects, 'book-open') }}
+  {{ stat('Departments', stats.departments, 'building', 'green') }}
+</div>
+<div class="card">
+  <div class="card-head"><h3>Academic programmes</h3>
+    <div style="display:flex;gap:8px"><a class="btn btn-secondary btn-sm" href="{{ url_for('subjects.list_view') }}">Manage subjects</a><a class="btn btn-primary btn-sm" href="{{ url_for('courses.add') }}">{{ icon('plus',14) }} Add course</a></div>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Code</th><th>Course</th><th>Subjects</th><th></th></tr></thead>
+    <tbody>{% for c in by_course %}<tr>
+      <td><span class="tag">{{ c.code }}</span></td><td class="cell-title">{{ c.name }}</td>
+      <td>{{ c.subject_count }}</td>
+      <td class="text-right"><a class="btn btn-sm btn-secondary" href="{{ url_for('subjects.list_view', course_id=c.id) }}">View subjects</a></td>
+    </tr>{% else %}<tr><td colspan="4" class="empty">No courses yet.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty %}
+{% block title %}Examination Schedule{% endblock %}
+{% block page_title %}Examination Schedule{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ exam.name }}</h1><p>{{ exam.course_name }} · Semester {{ exam.semester }} · {{ exam.academic_year }} · {{ exam.start_date|date_fmt }} – {{ exam.end_date|date_fmt }}</p></div>
+  <div class="page-actions"><a class="btn btn-secondary" href="{{ url_for('examinations.index') }}">{{ icon('arrow-left',15) }} Back</a>
+  {% if current_user.role == 'admin' %}<a class="btn btn-primary" href="{{ url_for('examinations.schedule_edit', exam_id=exam.id) }}">{{ icon('edit',15) }} Edit schedule</a>{% endif %}</div></div>
+<div class="card"><div class="card-head"><h3>Subject-wise schedule</h3>{{ badge(exam.status) }}</div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Date</th><th>Time</th><th>Subject</th><th>Code</th><th>Maximum marks</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td class="cell-title">{{ r.exam_date|date_fmt('%a, %d %b %Y') }}</td>
+      <td>{{ r.start_time|time_fmt }} – {{ r.end_time|time_fmt }}</td><td>{{ r.subject_name }}</td><td><span class="tag">{{ r.code }}</span></td><td>{{ r.max_marks|float|round|int }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No subjects have been added to this schedule.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

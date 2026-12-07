@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import empty %}
+{% block title %}Subject Allocation Report{% endblock %}
+{% block page_title %}Subject Allocation Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Subject Allocation</h1><p>{{ rows|length }} subject allocations across courses and semesters</p></div></div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Code</th><th>Subject</th><th>Course</th><th>Sem</th><th>Credits</th><th>Type</th><th>Faculty</th><th>Academic year</th><th>Sessions</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td><span class="tag">{{ r.subject_code }}</span></td><td class="cell-title">{{ r.subject_name }}</td>
+    <td>{{ r.course_name }} <span class="muted">({{ r.course_code }})</span></td><td>{{ r.semester }}</td>
+    <td>{{ r.credits }}</td><td>{{ r.subject_type|title }}</td>
+    <td>{% if r.faculty_id %}{{ r.faculty_name }} <span class="muted">({{ r.faculty_id }})</span>{% else %}<span class="muted">{{ r.faculty_name }}</span>{% endif %}</td>
+    <td>{{ r.academic_year or '—' }}</td><td>{{ r.sessions }}</td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No subjects found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="College Management System — academic administration portal">
+  <title>{% block title %}{{ site_settings.college_short_name or 'College ERP' }}{% endblock %} · {{ site_settings.college_short_name or 'College ERP' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body>
+{% from 'macros.html' import icon %}
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">NIT</div>
+      <div class="brand-text"><strong>{{ site_settings.college_short_name or 'College ERP' }}</strong><span>Administration</span></div>
+    </div>
+    <div class="sidebar-scroll">
+      <div class="nav-label">Workspace</div>
+      <ul class="side-nav">
+        {% for item in nav_items %}
+          {% if current_user and current_user.role in item.roles %}
+          {% set prefix = item.endpoint.split('.')[0] %}
+          {% set is_active = (request.endpoint == item.endpoint) or (request.endpoint and request.endpoint.startswith(prefix + '.') and prefix != 'auth') %}
+          <li><a href="{{ url_for(item.endpoint) }}" class="{{ 'active' if is_active else '' }} {{ 'logout' if item.label == 'Logout' else '' }}">
+            {{ icon(item.icon, 17) }}<span>{{ item.label }}</span>
+          </a></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="sidebar-foot">CMS ERP v1.0 · Secure Session</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">{{ icon('menu', 20) }}</button>
+        <div>
+          <div class="page-title">{% block page_title %}{{ self.title() }}{% endblock %}</div>
+          <div class="breadcrumb">{{ site_settings.college_short_name or 'College ERP' }} / {% block breadcrumb %}{{ self.page_title() }}{% endblock %}</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <form class="top-search" action="{{ url_for('dashboard.home') }}" method="get">
+          {{ icon('search') }}<input type="search" name="q" placeholder="Search records..." aria-label="Search">
+        </form>
+        {% if current_user %}
+        <span class="role-pill">{{ current_user.role }}</span>
+        <a class="user-chip" href="{{ url_for('auth.profile') }}" title="My profile">
+          <span class="avatar">
+            {% set photo = current_user.student_photo or current_user.faculty_photo %}
+            {% if photo %}<img src="{{ url_for('static', filename=photo) }}" alt="">{% else %}{{ current_user.full_name[:1]|upper }}{% endif %}
+          </span>
+          <span class="user-meta"><strong>{{ current_user.full_name }}</strong><span>{{ current_user.username }}</span></span>
+        </a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main class="content">
+      {% with flashes = get_flashed_messages(with_categories=true) %}
+        {% if flashes %}
+          {% for category, message in flashes %}
+          <div class="alert {{ 'success' if category == 'success' else ('error' if category in ('error','danger') else category) }}">
+            {{ icon('check' if category == 'success' else 'warning', 17) }}<span>{{ message }}</span>
+          </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Confirm action</h3>
+    <p id="confirmMessage">Are you sure you want to continue?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmYes">Yes, continue</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

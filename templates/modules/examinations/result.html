@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty %}
+{% block title %}Results · {{ student.name }}{% endblock %}
+{% block page_title %}{{ 'My Results' if own else 'Student Results' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ student.name }}</h1><p>{{ student.student_id }} · {{ student.course_name }} · {{ student.department_name }} · Semester {{ student.semester }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('examinations.my_results') if own else url_for('examinations.results') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<div class="card"><div class="card-head"><h3>Examination-wise results</h3></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Examination</th><th>Type</th><th>Year</th><th>Subjects</th><th>Passed</th><th>Average</th><th>Status</th><th class="text-right">Mark sheet</th></tr></thead>
+    <tbody>{% for e in exams %}<tr>
+      <td class="cell-title">{{ e.exam_name }}</td><td>{{ e.exam_type|title }}</td><td>{{ e.academic_year }}</td><td>{{ e.subjects }}</td><td>{{ e.passed }}</td>
+      <td><strong>{{ e.avg_pct }}%</strong></td>
+      <td>{{ badge('pass' if e.passed == e.subjects else 'fail') }}</td>
+      <td class="text-right"><div class="actions" style="justify-content:flex-end">
+        <a class="btn btn-sm btn-secondary" href="{{ url_for('examinations.result_detail', student_id=student.id, exam_id=e.examination_id) }}">View</a>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('examinations.marksheet_pdf', student_id=student.id, exam_id=e.examination_id) }}">{{ icon('download',13) }} PDF</a>
+      </div></td>
+    </tr>{% else %}<tr><td colspan="8" class="empty">No results published yet.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

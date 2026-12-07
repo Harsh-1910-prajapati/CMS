@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-12-03 12:55:15.989356",
+  "timezone": "Asia/Kolkata",
+  "batch_tag": "showcase-202611",
+  "previous_month": {
+    "first": "2026-11-01",
+    "last": "2026-11-30",
+    "working_days": 25
+  },
+  "students_processed": 12,
+  "faculty_processed": 5,
+  "student_attendance": {
+    "present": {
+      "count": 650,
+      "percentage": 77.4
+    },
+    "absent": {
+      "count": 136,
+      "percentage": 16.2
+    },
+    "late": {
+      "count": 54,
+      "percentage": 6.4
+    },
+    "total": 840
+  },
+  "faculty_attendance": {
+    "present": {
+      "count": 68,
+      "percentage": 90.7
+    },
+    "absent": {
+      "count": 6,
+      "percentage": 8.0
+    },
+    "late": {
+      "count": 1,
+      "percentage": 1.3
+    },
+    "total": 75
+  },
+  "examinations": {
+    "exams_created": 8,
+    "exam_subjects": 20,
+    "results_generated": 80,
+    "subject_results_passed": 66,
+    "subject_results_failed": 14,
+    "exam_attempts": 24,
+    "exam_attempts_passed": 16,
+    "exam_attempts_failed": 8,
+    "students_with_results": 12,
+    "students_all_passed": 8,
+    "students_with_any_fail": 4,
+    "students_with_full_marks": 3
+  },
+  "library": {
+    "generated_issues": 16,
+    "generated_active": 10,
+    "generated_returned": 6,
+    "students_with_one_book": 8,
+    "students_with_two_books": 4,
+    "total_titles": 8,
+    "total_copies": 21,
+    "available_copies": 7,
+    "unavailable_titles": 3,
+    "active_issues_total": 14,
+    "overdue_issues_total": 7
+  },
+  "today": {
+    "date": "2026-12-03",
+    "weekday": "Thursday",
+    "timetable_records": 6,
+    "faculty_with_schedule": 2
+  },
+  "duration_seconds": 0.17
+}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Timetable{% endblock %}
+{% block page_title %}Timetable{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Class Timetable</h1><p>Day-wise schedule with subject, faculty and classroom allocation</p></div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="{{ url_for('timetable.faculty_schedule') }}">{{ icon('calendar',15) }} Faculty schedules</a>
+    {% if current_user.role == 'admin' %}<a class="btn btn-primary" href="{{ url_for('timetable.add') }}">{{ icon('plus',15) }} Add slot</a>{% endif %}</div></div>
+
+<div class="card" style="margin-bottom:16px"><div class="card-body">
+  {% set locked = current_user.role == 'student' %}
+  <form method="get" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="margin:0;min-width:180px"><label>Course</label><select name="course_id" {{ 'disabled' if locked else '' }}>
+      <option value="">— All courses —</option>
+      {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if filters.course_id|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field" style="margin:0"><label>Semester</label><select name="semester" {{ 'disabled' if locked else '' }}>
+      <option value="">— All —</option>
+      {% for i in semesters %}<option value="{{ i }}" {{ 'selected' if filters.semester|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+    {% if not locked %}<div class="field" style="margin:0;min-width:180px"><label>Faculty</label><select name="faculty_id">
+      <option value="">— All faculty —</option>
+      {% for f in faculty %}<option value="{{ f.id }}" {{ 'selected' if filters.faculty_id|string == f.id|string else '' }}>{{ f.name }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field" style="margin:0"><label>Day</label><select name="day_of_week" {{ 'disabled' if locked else '' }}>
+      <option value="">— All days —</option>
+      {% for d in days %}<option value="{{ d }}" {{ 'selected' if filters.day_of_week == d else '' }}>{{ d }}</option>{% endfor %}</select></div>
+    {% if not locked %}<div class="field" style="margin:0"><label>Academic year</label><input name="academic_year" placeholder="e.g. 2026-27" value="{{ filters.academic_year }}"></div>{% endif %}
+    {% if not locked %}<button class="btn btn-primary" type="submit">Apply filters</button>{% endif %}
+  </form>
+  {% if locked %}<p class="muted mb-0" style="font-size:12px;margin-top:8px">Showing the timetable for your course and semester.</p>{% endif %}
+</div></div>
+
+{% if rows %}
+<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Scheduled slots</h3><span class="muted" style="font-size:11.5px">{{ rows|length }} record{{ '' if rows|length == 1 else 's' }}</span></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Day</th><th>Period</th><th>Time</th><th>Subject</th><th>Faculty</th><th>Classroom</th><th>Course</th><th>Department</th><th>Semester</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for r in rows %}<tr>
+      <td class="cell-title">{{ r.day_of_week }}</td><td>{{ r.period }}</td>
+      <td>{{ r.start_time|time_fmt }} – {{ r.end_time|time_fmt }}</td>
+      <td>{{ r.subject_name or '—' }}{% if r.subject_code %} <span class="tag">{{ r.subject_code }}</span>{% endif %}</td>
+      <td>{{ r.faculty_name or '—' }}</td><td>{{ r.classroom }}</td>
+      <td>{{ r.course_name or '—' }}</td><td>{{ r.department_name or '—' }}</td><td>{{ r.semester }}</td>
+      {% if current_user.role == 'admin' %}<td><a class="btn btn-sm btn-ghost" href="{{ url_for('timetable.edit', slot_id=r.id) }}">Edit</a></td>{% endif %}
+    </tr>{% endfor %}</tbody></table></div></div>
+
+{% if course_id and semester %}
+<div class="card"><div class="card-head"><h3>Weekly grid · Semester {{ semester }}</h3></div>
+  <div class="table-wrap"><table class="tt-grid">
+    <thead><tr><th>Period / Time</th>{% for d in days %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for period, start, end in periods %}<tr>
+      <td class="period-cell">P{{ period }}<br><span class="muted">{{ start }}–{{ end }}</span></td>
+      {% for d in days %}<td>
+        {% set slot = rows|selectattr('day_of_week','equalto',d)|selectattr('period','equalto',period)|list %}
+        {% if slot %}<div class="tt-slot"><strong>{{ slot[0].subject_name or '—' }}</strong>
+          <span>{{ slot[0].faculty_name or '—' }}</span><br><span>{{ slot[0].classroom }}</span>
+          {% if current_user.role == 'admin' %}<br><a href="{{ url_for('timetable.edit', slot_id=slot[0].id) }}" style="font-size:10px">Edit</a>{% endif %}
+        </div>{% else %}<span class="muted">—</span>{% endif %}
+      </td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div></div>
+{% endif %}
+{% else %}
+<div class="card">{{ empty('No timetable records match the selected filters.' if current_user.role != 'student' else 'No timetable is available for your course and semester yet.') }}</div>
+{% endif %}
+{% endblock %}

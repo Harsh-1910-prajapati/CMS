@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}{{ 'Edit Examination' if record else 'New Examination' }}{% endblock %}
+{% block page_title %}{{ 'Edit Examination' if record else 'New Examination' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit Examination' if record else 'Create Examination' }}</h1><p>Set examination details and date range</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('examinations.index') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="card" style="max-width:760px"><div class="form-section"><div class="form-grid">
+  <div class="field wide"><label>Examination name <span class="req">*</span></label><input name="name" value="{{ values.name or '' }}" placeholder="End Semester Examination – Odd 2026" required></div>
+  <div class="field"><label>Examination type <span class="req">*</span></label><select name="exam_type">
+    {% for v in ['internal','midterm','semester','practical'] %}<option value="{{ v }}" {{ 'selected' if values.exam_type == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Course <span class="req">*</span></label><select name="course_id" required><option value="">— Select —</option>
+    {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if values.course_id|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Semester <span class="req">*</span></label><select name="semester" required>
+    {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if values.semester|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+  <div class="field"><label>Academic year</label><input name="academic_year" value="{{ values.academic_year or academic_year }}"></div>
+  <div class="field"><label>Start date <span class="req">*</span></label><input type="date" name="start_date" value="{{ values.start_date or '' }}" required></div>
+  <div class="field"><label>End date <span class="req">*</span></label><input type="date" name="end_date" value="{{ values.end_date or '' }}" required></div>
+  <div class="field"><label>Status</label><select name="status">
+    {% for v in ['scheduled','ongoing','completed','published'] %}<option value="{{ v }}" {{ 'selected' if values.status == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+  <div class="field wide"><label>Description</label><textarea name="description">{{ values.description or '' }}</textarea></div>
+</div></div>
+<div class="form-actions"><a class="btn btn-secondary" href="{{ url_for('examinations.index') }}">Cancel</a>
+  <button class="btn btn-primary" type="submit">{{ icon('check',15) }} Save examination</button></div></div></form>
+{% endblock %}

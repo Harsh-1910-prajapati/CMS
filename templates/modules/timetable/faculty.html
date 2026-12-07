@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Faculty Schedules{% endblock %}
+{% block page_title %}Faculty Schedules{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Faculty Teaching Schedule</h1><p>Review weekly class allocations for any faculty member</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('timetable.index') }}">{{ icon('arrow-left',15) }} Class timetable</a></div>
+<div class="card" style="margin-bottom:16px"><div class="card-body">
+  <form method="get" style="display:flex;gap:14px;align-items:flex-end">
+    <div class="field" style="margin:0;min-width:220px"><label>Faculty member</label><select name="faculty_id" required {{ 'disabled' if current_user.role == 'faculty' else '' }}>
+      <option value="">— Select —</option>
+      {% for f in faculty %}<option value="{{ f.id }}" {{ 'selected' if faculty_id|string == f.id|string else '' }}>{{ f.name }}</option>{% endfor %}</select></div>
+    {% if current_user.role != 'faculty' %}<button class="btn btn-primary" type="submit">View schedule</button>{% endif %}</form>
+  {% if current_user.role == 'faculty' %}<p class="muted mb-0" style="font-size:12px;margin-top:8px">Showing your own teaching schedule.</p>{% endif %}
+</div></div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Day</th><th>Period</th><th>Time</th><th>Subject</th><th>Faculty</th><th>Course</th><th>Department</th><th>Classroom</th><th>Semester</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="cell-title">{{ r.day_of_week }}</td><td>{{ r.period }}</td>
+    <td>{{ r.start_time|time_fmt }} – {{ r.end_time|time_fmt }}</td>
+    <td>{{ r.subject_name or '—' }}{% if r.subject_code %} <span class="tag">{{ r.subject_code }}</span>{% endif %}</td>
+    <td>{{ r.faculty_name or '—' }}</td><td>{{ r.course_name or '—' }}</td><td>{{ r.department_name or '—' }}</td>
+    <td>{{ r.classroom }}</td><td>{{ r.semester }}</td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No schedule found for this faculty member.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

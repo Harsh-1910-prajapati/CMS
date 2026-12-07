@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Assign Subjects · {{ faculty.first_name }}{% endblock %}
+{% block page_title %}Assign Subjects{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Assign Subjects</h1><p>{{ faculty.first_name }} {{ faculty.last_name }} · {{ faculty.faculty_id }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('faculty.profile', faculty_id=faculty.id) }}">{{ icon('arrow-left',15) }} Back to profile</a></div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><div class="card-head"><h3>Current allocations</h3></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Subject</th><th>Semester</th><th>Year</th><th></th></tr></thead>
+      <tbody>{% for a in assigned %}<tr><td class="cell-title">{{ a.subject_name }} <span class="tag">{{ a.code }}</span></td><td>{{ a.semester }}</td><td>{{ a.academic_year }}</td>
+        <td><form method="post" action="{{ url_for('faculty.remove_subject', faculty_id=faculty.id, link_id=a.id) }}" data-confirm="Remove this subject allocation?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-btn" type="submit" style="color:var(--danger)">{{ icon('trash',14) }}</button></form></td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No subjects assigned yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+  <div class="card"><div class="card-head"><h3>Add allocation</h3></div><div class="card-body">
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label>Subject</label><select name="subject_id" required><option value="">— Select subject —</option>
+        {% for s in available %}<option value="{{ s.id }}">{{ s.course_name }} · {{ s.name }} ({{ s.code }})</option>{% endfor %}</select></div>
+      <div class="field"><label>Semester</label><select name="semester" required>{% for i in range(1,9) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Academic year</label><input name="academic_year" value="{{ academic_year }}" required></div>
+      <button class="btn btn-primary" type="submit">{{ icon('plus',15) }} Assign subject</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

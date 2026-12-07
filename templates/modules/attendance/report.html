@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Attendance Report{% endblock %}
+{% block page_title %}Attendance Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Subject-wise Attendance Report</h1><p>{{ month }}/{{ year }} attendance summary with percentages</p></div></div>
+<div class="card" style="margin-bottom:16px"><div class="filters">
+  <form method="get" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field" style="margin:0"><label>Month</label><select name="month">{% for i in range(1,13) %}<option value="{{ i }}" {{ 'selected' if month == i else '' }}>{{ i }}</option>{% endfor %}</select></div>
+    <div class="field" style="margin:0"><label>Year</label><input type="number" name="year" value="{{ year }}" min="2020" max="2100"></div>
+    {% if not is_self %}<div class="field" style="margin:0"><label>Subject</label><select name="subject_id"><option value="">All subjects</option>
+      {% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if subject_id|string == s.id|string else '' }}>{{ s.name }}</option>{% endfor %}</select></div>{% endif %}
+    <button class="btn btn-primary" type="submit">Generate report</button>
+  </form>
+</div></div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Student</th><th>Student ID</th><th>Department</th><th>Classes</th><th>Present</th><th>Absent</th><th>Late</th><th style="min-width:170px">Attendance %</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td class="cell-title">{{ r.name }}</td><td>{{ r.student_id }}</td><td>{{ r.department_name or '—' }}</td>
+    <td>{{ r.classes }}</td><td style="color:var(--green)">{{ r.present }}</td><td style="color:var(--danger)">{{ r.absent }}</td><td>{{ r.late }}</td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="progress {{ 'green' if r.percentage >= 75 else 'amber' }}" style="flex:1"><i style="width:{{ r.percentage }}%"></i></div><strong>{{ r.percentage }}%</strong></div></td>
+  </tr>{% else %}<tr><td colspan="8" class="empty">No attendance records for this period.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

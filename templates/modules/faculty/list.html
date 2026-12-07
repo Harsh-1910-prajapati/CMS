@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, pagination, empty %}
+{% block title %}Faculty{% endblock %}
+{% block page_title %}Faculty{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Faculty Management</h1><p>Teaching staff, allocations and profiles · {{ page.total }} faculty members</p></div>
+  {% if current_user.role == 'admin' %}<div class="page-actions"><a class="btn btn-primary" href="{{ url_for('faculty.add') }}">{{ icon('plus',15) }} Add faculty</a></div>{% endif %}</div>
+<div class="card">
+  <div class="filters">
+    <form class="search-form" method="get">
+      <input type="search" name="q" value="{{ request.args.get('q','') }}" placeholder="Name, faculty ID or email...">
+      <button class="btn btn-secondary" type="submit">{{ icon('search',15) }}</button></form>
+    <form method="get" style="display:flex;gap:10px;margin-left:auto;align-items:flex-end">
+      <div class="field" style="min-width:160px"><label>Department</label><select name="department_id"><option value="">All</option>
+        {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if request.args.get('department_id')|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+      <div class="field" style="min-width:130px"><label>Status</label><select name="status"><option value="">All</option>
+        <option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+      <button class="btn btn-secondary" type="submit">Filter</button><a class="btn btn-ghost" href="{{ url_for('faculty.list_view') }}">Clear</a>
+    </form>
+  </div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Faculty member</th><th>Faculty ID</th><th>Department</th><th>Designation</th><th>Qualification</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+    <tbody>{% for f in page.items %}<tr>
+      <td><a class="cell-title" href="{{ url_for('faculty.profile', faculty_id=f.id) }}">{{ f.first_name }} {{ f.last_name }}</a><div class="cell-sub">{{ f.email }}</div></td>
+      <td><span class="tag">{{ f.faculty_id }}</span></td>
+      <td>{{ f.department_name or '—' }}</td><td>{{ f.designation }}</td><td>{{ f.qualification or '—' }}</td><td>{{ badge(f.status) }}</td>
+      <td><div class="actions">
+        <a class="icon-btn" title="Profile" href="{{ url_for('faculty.profile', faculty_id=f.id) }}">{{ icon('eye',14) }}</a>
+        {% if current_user.role == 'admin' %}
+        <a class="icon-btn" title="Assign subjects" href="{{ url_for('faculty.assign_subjects', faculty_id=f.id) }}">{{ icon('book-open',14) }}</a>
+        <a class="icon-btn" title="Edit" href="{{ url_for('faculty.edit', faculty_id=f.id) }}">{{ icon('edit',14) }}</a>
+        <form method="post" action="{{ url_for('faculty.delete', faculty_id=f.id) }}" data-confirm="Delete {{ f.first_name }} {{ f.last_name }} and their account?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-btn" type="submit" title="Delete" style="color:var(--danger)">{{ icon('trash',14) }}</button></form>
+        {% endif %}
+      </div></td>
+    </tr>{% else %}<tr><td colspan="7">{{ empty('No faculty members match your filters.') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

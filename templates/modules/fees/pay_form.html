@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}Record Payment{% endblock %}
+{% block page_title %}Record Payment{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Record Fee Payment</h1><p>{{ fee.student_name }} · {{ fee.student_code }} · {{ fee.fee_type }} · Semester {{ fee.semester }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('fees.index') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<div class="grid g2" style="align-items:start">
+  <div class="card"><div class="card-head"><h3>Payment details</h3></div>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-section"><div class="form-grid">
+      <div class="field"><label>Amount (₹) <span class="req">*</span></label><input type="number" name="amount" min="1" step="0.01" value="{{ (fee.amount - fee.paid_amount)|float|round(2) }}" required></div>
+      <div class="field"><label>Payment date <span class="req">*</span></label><input type="date" name="payment_date" value="{{ now.strftime('%Y-%m-%d') }}" required></div>
+      <div class="field"><label>Payment method <span class="req">*</span></label><select name="method" required>
+        <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank Transfer</option></select></div>
+      <div class="field"><label>Reference / transaction no.</label><input name="reference_no" placeholder="Optional for cash"></div>
+      <div class="field wide"><label>Notes</label><textarea name="notes"></textarea></div>
+    </div></div>
+    <div class="form-actions"><a class="btn btn-secondary" href="{{ url_for('fees.index') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{{ icon('check',15) }} Record payment</button></div></form>
+  </div>
+  <div class="card"><div class="card-head"><h3>Fee summary</h3></div><div class="card-body">
+    <div class="mini-stat"><span>Fee amount</span><strong>{{ fee.amount|money }}</strong></div>
+    <div class="mini-stat"><span>Already paid</span><strong>{{ fee.paid_amount|money }}</strong></div>
+    <div class="mini-stat"><span>Outstanding balance</span><strong>{{ (fee.amount-fee.paid_amount)|money }}</strong></div>
+    <div class="mini-stat"><span>Due date</span><strong>{{ fee.due_date|date_fmt }}</strong></div>
+    <div class="mini-stat"><span>Academic year</span><strong>{{ fee.academic_year }}</strong></div>
+    <p class="muted" style="font-size:11.5px;margin-top:14px">Payments are recorded manually. A numbered receipt is generated automatically and is available as a PDF.</p>
+  </div></div>
+</div>
+{% endblock %}

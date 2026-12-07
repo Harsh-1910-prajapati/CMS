@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}{{ 'Edit Student' if record else 'New Admission' }}{% endblock %}
+{% block page_title %}{{ 'Edit Student' if record else 'New Admission' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit Student Details' if record else 'New Student Admission' }}</h1>
+  <p>{{ 'Update student information and allocation.' if record else 'Student ID and login credentials are generated automatically.' }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('students.list_view') }}">{{ icon('arrow-left',15) }} Back to students</a></div>
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="card" style="max-width:1000px">
+  <div class="form-section"><h3>Personal information</h3><div class="form-grid">
+    <div class="field"><label>First name <span class="req">*</span></label><input name="first_name" value="{{ values.first_name or '' }}" required></div>
+    <div class="field"><label>Last name <span class="req">*</span></label><input name="last_name" value="{{ values.last_name or '' }}" required></div>
+    <div class="field"><label>Email address <span class="req">*</span></label><input type="email" name="email" value="{{ values.email or '' }}" required></div>
+    <div class="field"><label>Phone number</label><input name="phone" value="{{ values.phone or '' }}" placeholder="9876543210"></div>
+    <div class="field"><label>Gender</label><select name="gender"><option value="">— Select —</option>
+      {% for v in ['male','female','other'] %}<option value="{{ v }}" {{ 'selected' if values.gender == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ values.date_of_birth or '' }}"></div>
+    <div class="field wide"><label>Address</label><textarea name="address">{{ values.address or '' }}</textarea></div>
+  </div></div>
+  <div class="form-section"><h3>Admission & academics</h3><div class="form-grid">
+    <div class="field"><label>Admission date <span class="req">*</span></label><input type="date" name="admission_date" value="{{ values.admission_date or now.strftime('%Y-%m-%d') }}" required></div>
+    <div class="field"><label>Admission type</label><select name="admission_type">
+      {% for v in ['regular','transfer','management'] %}<option value="{{ v }}" {{ 'selected' if values.admission_type == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Department <span class="req">*</span></label><select name="department_id" required><option value="">— Select —</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if values.department_id|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Course <span class="req">*</span></label><select name="course_id" required><option value="">— Select —</option>
+      {% for c in courses %}<option value="{{ c.id }}" {{ 'selected' if values.course_id|string == c.id|string else '' }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Semester <span class="req">*</span></label><select name="semester" required>
+      {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if values.semester|string == i|string else '' }}>{{ i }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Academic year</label><input name="academic_year" value="{{ values.academic_year or year }}"></div>
+    {% if not record %}<div class="field"><label>Login username <span class="muted">(optional)</span></label><input name="username" placeholder="Generated from student ID if blank"></div>{% endif %}
+  </div></div>
+  <div class="form-section"><h3>Guardian & photograph</h3><div class="form-grid">
+    <div class="field"><label>Guardian name</label><input name="guardian_name" value="{{ values.guardian_name or '' }}"></div>
+    <div class="field"><label>Guardian phone</label><input name="guardian_phone" value="{{ values.guardian_phone or '' }}"></div>
+    <div class="field wide"><label>Profile photograph</label><input type="file" name="photo" accept="image/png,image/jpeg,image/gif">
+      <span class="hint">Optional · PNG, JPG or GIF up to 8 MB</span>
+      {% if record and record.photo_path %}<img class="photo-preview" src="{{ url_for('static', filename=record.photo_path) }}" alt="Student photo" style="margin-top:10px">{% endif %}</div>
+  </div></div>
+  <div class="form-actions"><a class="btn btn-secondary" href="{{ url_for('students.list_view') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{{ icon('check',15) }} {{ 'Save changes' if record else 'Admit student' }}</button></div>
+</div>
+</form>
+{% endblock %}

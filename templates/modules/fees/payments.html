@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, pagination, empty %}
+{% block title %}Payment History{% endblock %}
+{% block page_title %}Payment History{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Payment History</h1><p>{{ page.total }} payments · {{ totals.total|money }} collected</p></div>
+  <div class="page-actions">{% if current_user.role == 'admin' %}<a class="btn btn-primary" href="{{ url_for('fees.index') }}">{{ icon('plus',15) }} Record payment</a>{% endif %}</div></div>
+<div class="card"><div class="filters"><form method="get" style="display:flex;gap:10px;align-items:flex-end">
+  <div class="field" style="margin:0"><label>Method</label><select name="method"><option value="">All methods</option>
+    {% for v in ['cash','upi','bank_transfer'] %}<option value="{{ v }}" {{ 'selected' if request.args.get('method') == v else '' }}>{{ v|replace('_',' ')|title }}</option>{% endfor %}</select></div>
+  <button class="btn btn-secondary" type="submit">Filter</button></form></div>
+  <div class="table-wrap"><table class="data"><thead><tr><th>Receipt</th><th>Student</th><th>Amount</th><th>Method</th><th>Reference</th><th>Date</th><th>Recorded by</th><th class="text-right">Receipt</th></tr></thead>
+    <tbody>{% for p in page.items %}<tr><td class="cell-title">{{ p.receipt_no }}</td>
+      <td>{{ p.student_name }}<div class="cell-sub">{{ p.student_code }} · Sem {{ p.semester }}</div></td>
+      <td class="cell-title">{{ p.amount|money }}</td><td><span class="tag">{{ p.method|replace('_',' ')|title }}</span></td>
+      <td>{{ p.reference_no or '—' }}</td><td>{{ p.payment_date|date_fmt }}</td><td>{{ p.recorded_by_name or '—' }}</td>
+      <td class="text-right"><a class="icon-btn" title="Download receipt PDF" href="{{ url_for('fees.receipt_pdf', payment_id=p.id) }}">{{ icon('download',14) }}</a></td></tr>
+    {% else %}<tr><td colspan="8" class="empty">No payments found.</td></tr>{% endfor %}</tbody></table></div>
+  {{ pagination(page) }}
+</div>
+{% endblock %}

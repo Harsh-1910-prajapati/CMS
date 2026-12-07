@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Faculty Attendance{% endblock %}
+{% block page_title %}Faculty Attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Faculty Attendance Register</h1><p>Mark daily attendance for teaching staff</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('attendance.index') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<div class="card" style="margin-bottom:16px"><div class="card-body">
+  <form method="get" style="display:flex;gap:14px;align-items:flex-end">
+    <div class="field" style="margin:0"><label>Attendance date</label><input type="date" name="attendance_date" value="{{ mark_date }}"></div>
+    <button class="btn btn-secondary" type="submit">Load register</button>
+  </form></div></div>
+<div class="card"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="attendance_date" value="{{ mark_date }}">
+  <div class="table-wrap"><table class="data"><thead><tr><th>Faculty ID</th><th>Name</th><th>Department</th>
+    <th class="text-center">Present</th><th class="text-center">Absent</th><th class="text-center">Leave</th><th class="text-center">Late</th></tr></thead>
+    <tbody>{% for f in faculty %}<tr><td><span class="tag">{{ f.faculty_id }}</span></td><td class="cell-title">{{ f.name }}</td><td>{{ f.department_name or '—' }}</td>
+      {% for s in ['present','absent','leave','late'] %}<td class="text-center"><input type="radio" name="faculty_{{ f.id }}" value="{{ s }}" {{ 'checked' if existing.get(f.id) == s else '' }}></td>{% endfor %}</tr>
+    {% else %}<tr><td colspan="7" class="empty">No faculty members found.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="card-foot" style="text-align:right"><button class="btn btn-primary" type="submit">{{ icon('check',15) }} Save attendance</button></div>
+</form></div>
+{% endblock %}

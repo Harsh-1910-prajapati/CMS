@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, stat %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Attendance Management</h1><p>Daily marking, subject-wise tracking and monthly reports</p></div>
+  <div class="page-actions"><a class="btn btn-primary" href="{{ url_for('attendance.mark') }}">{{ icon('plus',15) }} Mark attendance</a></div></div>
+<div class="grid g4" style="margin-bottom:16px">
+  {{ stat('Marked Today', summary.today_marked, 'calendar-check') }}
+  {{ stat('Active Students', summary.total_students, 'users', 'navy') }}
+  {{ stat('Absences (30 days)', summary.absences_30d, 'user-check', 'amber') }}
+  {{ stat('Faculty Marked Today', summary.faculty_today, 'check', 'green') }}
+</div>
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card"><div class="card-head"><h3>Quick actions</h3></div><div class="card-body">
+    <div class="grid g2">
+      <a class="report-card card" href="{{ url_for('attendance.mark') }}">{{ icon('calendar-check',24) }}<strong>Mark student attendance</strong><span>Present, absent and late records</span></a>
+      <a class="report-card card" href="{{ url_for('attendance.faculty_attendance') }}">{{ icon('users',24) }}<strong>Faculty attendance</strong><span>Daily staff attendance register</span></a>
+      <a class="report-card card" href="{{ url_for('attendance.report') }}">{{ icon('chart',24) }}<strong>Monthly report</strong><span>Subject-wise percentages</span></a>
+      <a class="report-card card" href="{{ url_for('reports.attendance') }}">{{ icon('file',24) }}<span>Analytical report</span><strong>Trends and alerts</strong></a>
+    </div>
+  </div></div>
+  <div class="card"><div class="card-head"><h3>Low attendance alerts</h3><div class="muted" style="font-size:11px">Below 75% in last 30 days</div></div>
+    <ul class="item-list">{% for a in alerts %}<li><span class="dot" style="background:var(--amber)"></span>
+      <div><div class="item-title">{{ a.name }}</div><div class="item-meta">{{ a.student_id }} · {{ a.present }} of {{ a.classes }} classes</div></div>
+      <span class="item-time" style="color:var(--danger)">{{ a.percentage }}%</span></li>
+    {% else %}<li class="muted">No low-attendance alerts.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

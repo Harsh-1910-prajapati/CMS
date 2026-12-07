@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, badge, empty %}
+{% block title %}Mark Sheet · {{ student.name }}{% endblock %}
+{% block page_title %}Mark Sheet{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ exam.name }}</h1><p>{{ student.name }} · {{ student.student_id }} · {{ student.course_name }} · Semester {{ student.semester }}</p></div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{{ url_for('examinations.marksheet_pdf', student_id=student.id, exam_id=exam.id) }}">{{ icon('download',15) }} Download PDF</a>
+    <a class="btn btn-secondary" href="{{ url_for('examinations.student_result', student_id=student.id) }}">{{ icon('arrow-left',15) }} Back</a></div></div>
+<div class="card" style="max-width:1000px">
+  <div class="table-wrap"><table class="data"><thead><tr><th>Subject</th><th>Code</th><th>Internal</th><th>External</th><th>Total</th><th>Max</th><th>%</th><th>Grade</th><th>Result</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td class="cell-title">{{ r.subject_name }}</td><td><span class="tag">{{ r.code }}</span></td>
+      <td>{{ r.internal_marks|float|round|int }}</td><td>{{ r.external_marks|float|round|int }}</td>
+      <td>{{ r.total_marks|float|round|int }}</td><td>{{ r.max_marks|float|round|int }}</td><td>{{ r.percentage }}%</td>
+      <td><strong>{{ r.grade }}</strong></td><td>{{ badge(r.status) }}</td></tr>
+    {% else %}<tr><td colspan="9" class="empty">No marks recorded.</td></tr>{% endfor %}</tbody></table></div>
+  {% if rows %}<div class="card-body" style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)">
+    <div><span class="muted">Overall percentage</span><div class="stat-value" style="font-size:22px">{{ avg }}%</div></div>
+    <div style="text-align:right"><span class="muted">Final result</span><div style="font-size:20px;font-weight:700;color:{{ 'var(--green)' if avg >= 40 else 'var(--danger)' }}">
+      {{ 'PASS' if avg >= 40 else 'FAIL' }}</div></div>
+  </div>{% endif %}
+</div>
+{% endblock %}

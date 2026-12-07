@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, empty %}
+{% block title %}Faculty Attendance Report{% endblock %}
+{% block page_title %}Faculty Attendance Report{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Faculty Attendance</h1><p>Monthly staff attendance for {{ period_label }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('reports.export', kind='faculty_attendance', month=month, year=year) }}">{{ icon('download',15) }} Export CSV</a></div>
+<div class="card" style="margin-bottom:16px"><div class="filters"><form method="get" style="display:flex;gap:10px;align-items:flex-end">
+  <div class="field" style="margin:0"><label>Month</label><select name="month">{% for i in range(1,13) %}<option value="{{ i }}" {{ 'selected' if month == i else '' }}>{{ i }}</option>{% endfor %}</select></div>
+  <div class="field" style="margin:0"><label>Year</label><input type="number" name="year" value="{{ year }}"></div>
+  <button class="btn btn-secondary" type="submit">Generate</button></form></div></div>
+<div class="grid g4" style="margin-bottom:16px">
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Records</span><strong>{{ totals.classes }}</strong></div></div></div>
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Present</span><strong>{{ totals.present }}</strong></div></div></div>
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Absent / leave</span><strong>{{ totals.absent }} / {{ totals.leave_count }}</strong></div></div></div>
+  <div class="card"><div class="card-body"><div class="mini-stat"><span>Late arrivals</span><strong>{{ totals.late }}</strong></div></div></div>
+</div>
+<div class="card"><div class="table-wrap"><table class="data">
+  <thead><tr><th>Faculty ID</th><th>Name</th><th>Department</th><th>Classes</th><th>Present</th><th>Absent</th><th>Leave</th><th>Late</th><th style="min-width:180px">Percentage</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td><span class="tag">{{ r.faculty_id }}</span></td><td class="cell-title">{{ r.name }}</td>
+    <td>{{ r.department_name or '—' }}</td><td>{{ r.classes }}</td><td>{{ r.present }}</td><td>{{ r.absent }}</td>
+    <td>{{ r.leave_count }}</td><td>{{ r.late }}</td>
+    <td><div style="display:flex;gap:8px;align-items:center"><div class="progress {{ 'green' if (r.percentage or 0) >= 75 else 'amber' }}" style="flex:1"><i style="width:{{ r.percentage or 0 }}%"></i></div><strong>{{ r.percentage if r.percentage is not none else '—' }}{% if r.percentage is not none %}%{% endif %}</strong></div></td></tr>
+  {% else %}<tr><td colspan="9" class="empty">No faculty attendance data for this period.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

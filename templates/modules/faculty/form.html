@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import icon %}
+{% block title %}{{ 'Edit Faculty' if record else 'Add Faculty' }}{% endblock %}
+{% block page_title %}{{ 'Edit Faculty' if record else 'Add Faculty' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ 'Edit Faculty Details' if record else 'Add Faculty Member' }}</h1>
+  <p>{{ 'Faculty ID and login credentials are generated automatically.' if not record else 'Update faculty information.' }}</p></div>
+  <a class="btn btn-secondary" href="{{ url_for('faculty.list_view') }}">{{ icon('arrow-left',15) }} Back</a></div>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="card" style="max-width:900px">
+  <div class="form-section"><h3>Personal information</h3><div class="form-grid">
+    <div class="field"><label>First name <span class="req">*</span></label><input name="first_name" value="{{ values.first_name or '' }}" required></div>
+    <div class="field"><label>Last name <span class="req">*</span></label><input name="last_name" value="{{ values.last_name or '' }}" required></div>
+    <div class="field"><label>Email <span class="req">*</span></label><input type="email" name="email" value="{{ values.email or '' }}" required></div>
+    <div class="field"><label>Phone</label><input name="phone" value="{{ values.phone or '' }}"></div>
+    <div class="field"><label>Gender</label><select name="gender"><option value="">— Select —</option>
+      {% for v in ['male','female','other'] %}<option value="{{ v }}" {{ 'selected' if values.gender == v else '' }}>{{ v|title }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ values.date_of_birth or '' }}"></div>
+  </div></div>
+  <div class="form-section"><h3>Professional details</h3><div class="form-grid">
+    <div class="field"><label>Department <span class="req">*</span></label><select name="department_id" required><option value="">— Select —</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if values.department_id|string == d.id|string else '' }}>{{ d.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Designation</label><input name="designation" value="{{ values.designation or 'Assistant Professor' }}"></div>
+    <div class="field"><label>Qualification</label><input name="qualification" value="{{ values.qualification or '' }}" placeholder="M.Tech, Ph.D."></div>
+    <div class="field"><label>Joining date</label><input type="date" name="join_date" value="{{ values.join_date or '' }}"></div>
+    {% if not record %}<div class="field"><label>Login username <span class="muted">(optional)</span></label><input name="username" placeholder="Generated from faculty ID if blank"></div>{% endif %}
+    <div class="field wide"><label>Profile photograph</label><input type="file" name="photo" accept="image/png,image/jpeg,image/gif">
+      {% if record and record.photo_path %}<img class="photo-preview" src="{{ url_for('static', filename=record.photo_path) }}" alt="Faculty photo" style="margin-top:10px">{% endif %}</div>
+  </div></div>
+  <div class="form-actions"><a class="btn btn-secondary" href="{{ url_for('faculty.list_view') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{{ icon('check',15) }} {{ 'Save changes' if record else 'Add faculty' }}</button></div>
+</div></form>
+{% endblock %}
